@@ -1,3 +1,49 @@
+# Struktur Proyek
+
+- `addons/`
+  - Plugin eksternal (Dialogue Manager, State Charts, dll.)
+
+- `assets/`
+  - Aset mentah bersama (global)
+  - `audio/`
+    - `bgm/`
+    - `sfx/`
+  - `fonts/`
+  - `sprites/`
+
+- `autoloads/`
+  - Singleton global (`GameManager`, `AudioManager`, `EventBus`)
+
+- `entities/`
+  - Objek berulang (bahan makanan, pisau, karakter MC, mentor)
+  - `ingredients/`
+    - `onion.tscn`
+    - `onion.gd`
+    - `onion.png`
+  - `chef/`
+
+- `minigames/`
+  - Setiap minigame berdiri sendiri sebagai modul
+  - `base/`
+    - Class induk (`BaseMinigame.gd`) dan komponen bersama
+  - `chop_it/`
+    - `chop_it.tscn`
+    - `chop_it.gd`
+    - `perfectionist_habit.gd`
+    - `assets/` (aset khusus minigame ini)
+  - `heat_it/`
+  - `mix_it/`
+  - `time_it/`
+
+- `narrative/`
+  - File dialog (`.dialogue`) dan data progres cerita
+
+- `stages/`
+  - Scene utama (`MainMenu`, `KitchenHub`, `Cutscene`)
+
+- `ui/`
+  - Komponen HUD, timer, bar suhu, dan menu pause
+
 |                              |                                |                                                       |                                           |
 | ---------------------------- | ------------------------------ | ----------------------------------------------------- | ----------------------------------------- |
 | **Elemen**                   | **Gaya Penamaan**              | **Contoh Benar**                                      | **Contoh Salah**                          |
