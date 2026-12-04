@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bnwpmgtxwr7ny"
+path="res://.godot/imported/level_01.dialogue-37dbc52bdcf732985d42ba269a6797b5.tres"
+
+[deps]
+
+source_file="res://narrative/generic_retries/levels/level_01.dialogue"
+dest_files=["res://.godot/imported/level_01.dialogue-37dbc52bdcf732985d42ba269a6797b5.tres"]
+
+[params]
+
+defaults=true

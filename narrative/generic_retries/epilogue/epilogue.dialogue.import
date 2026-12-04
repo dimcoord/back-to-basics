@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bhy0ss6262nap"
+path="res://.godot/imported/epilogue.dialogue-813b798789b7cf8c7db8550c397e16eb.tres"
+
+[deps]
+
+source_file="res://narrative/generic_retries/epilogue/epilogue.dialogue"
+dest_files=["res://.godot/imported/epilogue.dialogue-813b798789b7cf8c7db8550c397e16eb.tres"]
+
+[params]
+
+defaults=true

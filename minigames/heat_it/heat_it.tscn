@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://mty8e77qneai"]
+
+[ext_resource type="Script" uid="uid://c4fi18i4gf7h1" path="res://minigames/heat_it/heat_it.gd" id="1_geckb"]
+
+[node name="HeatIt" type="Node2D" unique_id=1997922334]
+script = ExtResource("1_geckb")

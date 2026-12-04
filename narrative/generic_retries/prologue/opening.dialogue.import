@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b0nminmbi22q2"
+path="res://.godot/imported/opening.dialogue-39c431f4869e3a835f62f16dd6f7bf4f.tres"
+
+[deps]
+
+source_file="res://narrative/generic_retries/prologue/opening.dialogue"
+dest_files=["res://.godot/imported/opening.dialogue-39c431f4869e3a835f62f16dd6f7bf4f.tres"]
+
+[params]
+
+defaults=true

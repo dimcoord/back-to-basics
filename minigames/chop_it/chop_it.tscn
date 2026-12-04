@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://sceond3kc5fs"]
+
+[ext_resource type="Script" uid="uid://difilxjudw3mt" path="res://minigames/chop_it/chop_it.gd" id="1_geiao"]
+
+[node name="ChopIt" type="Node2D" unique_id=842226376]
+script = ExtResource("1_geiao")

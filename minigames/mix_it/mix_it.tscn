@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dxnepysk7stsn"]
+
+[ext_resource type="Script" uid="uid://dbuncd1u5n00m" path="res://minigames/mix_it/mix_it.gd" id="1_n2y3l"]
+
+[node name="MixIt" type="Node2D" unique_id=96740527]
+script = ExtResource("1_n2y3l")
