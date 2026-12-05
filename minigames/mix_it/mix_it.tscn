@@ -1,6 +1,31 @@
 [gd_scene format=3 uid="uid://dxnepysk7stsn"]
 
 [ext_resource type="Script" uid="uid://dbuncd1u5n00m" path="res://minigames/mix_it/mix_it.gd" id="1_n2y3l"]
+[ext_resource type="Texture2D" uid="uid://bs0e31pue1db5" path="res://minigames/mix_it/assets/Mangkuk-Adonan(2).png" id="2_3rxc4"]
+[ext_resource type="PackedScene" uid="uid://owtpnhtxtt22" path="res://minigames/mix_it/cursor/stirring-spoon-ladle/ladle_cursor.tscn" id="2_4ylps"]
 
 [node name="MixIt" type="Node2D" unique_id=96740527]
 script = ExtResource("1_n2y3l")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1428093003]
+texture_filter = 1
+offset_right = 1151.7693
+offset_bottom = 651.0
+texture = ExtResource("2_3rxc4")
+
+[node name="LadleCursor" parent="." unique_id=1121960873 instance=ExtResource("2_4ylps")]
+
+[node name="UI" type="Control" parent="." unique_id=521267044]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="RecipeBookPanel" type="Control" parent="UI" unique_id=591938108]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="PrepTable" type="Area2D" parent="." unique_id=444180520]
+
+[node name="MinigameContainer" type="Node2D" parent="." unique_id=977169846]

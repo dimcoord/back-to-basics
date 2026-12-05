@@ -1,3 +1,126 @@
 [gd_scene format=3 uid="uid://bh4wka4jvk1n7"]
 
+[ext_resource type="Script" uid="uid://cuhgawla31drp" path="res://minigames/time_it/time_it.gd" id="1_xctx5"]
+[ext_resource type="Texture2D" uid="uid://0osvsxumqwc0" path="res://minigames/time_it/assets/Wok(POV).png" id="2_2v4ql"]
+[ext_resource type="Texture2D" uid="uid://b1lbmnx1hg2ec" path="res://minigames/time_it/assets/WokMinyak(POV).png" id="3_jmr87"]
+[ext_resource type="Texture2D" uid="uid://cntk5bbjeio0y" path="res://minigames/time_it/assets/Adonan(Gosong).png" id="4_6wbbw"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_r5cg6"]
+[ext_resource type="PackedScene" uid="uid://dex5c20ou5odd" path="res://minigames/impatience.tscn" id="5_6wbbw"]
+[ext_resource type="Texture2D" uid="uid://c34kwcjgn3ti7" path="res://minigames/time_it/assets/Adonan(SetengahMatang).png" id="5_iyn15"]
+[ext_resource type="Texture2D" uid="uid://drxm71w3gtsa2" path="res://minigames/time_it/assets/Adonan(Mentah).png" id="6_craim"]
+[ext_resource type="Texture2D" uid="uid://bxsn0knc6gs8a" path="res://minigames/time_it/assets/Adonan(Matang).png" id="7_ybukm"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_548rt"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_2v4ql")
+}],
+"loop": 1,
+"name": &"empty",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_jmr87")
+}],
+"loop": 1,
+"name": &"oiled",
+"speed": 5.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_xctx5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_6wbbw")
+}],
+"loop": 1,
+"name": &"burnt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_iyn15")
+}],
+"loop": 1,
+"name": &"half_done",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_craim")
+}],
+"loop": 1,
+"name": &"raw",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_ybukm")
+}],
+"loop": 1,
+"name": &"well_done",
+"speed": 5.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_v2tx7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_r5cg6")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
 [node name="TimeIt" type="Node2D" unique_id=2117480465]
+script = ExtResource("1_xctx5")
+
+[node name="TempBar" type="ProgressBar" parent="." unique_id=1829135736]
+offset_left = 790.0
+offset_top = 481.0
+offset_right = 1165.0
+offset_bottom = 661.0
+
+[node name="Label" type="Label" parent="TempBar" unique_id=197804881]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="ImpatienceMeter" type="ProgressBar" parent="." unique_id=1229564577]
+offset_top = 106.0
+offset_right = 390.0
+offset_bottom = 175.0
+
+[node name="ImpatienceTimer" type="Timer" parent="ImpatienceMeter" unique_id=842897599]
+
+[node name="Pan" type="AnimatedSprite2D" parent="." unique_id=1262710642]
+position = Vector2(737.00006, 393.00003)
+scale = Vector2(8.6222105, 9.103846)
+sprite_frames = SubResource("SpriteFrames_548rt")
+animation = &"oiled"
+
+[node name="Food" type="AnimatedSprite2D" parent="." unique_id=1607193814]
+position = Vector2(736, 289)
+scale = Vector2(7.085018, 7.505769)
+sprite_frames = SubResource("SpriteFrames_xctx5")
+animation = &"raw"
+
+[node name="Character" type="AnimatedSprite2D" parent="." unique_id=1982879317]
+position = Vector2(175, 414)
+scale = Vector2(2.362069, 2.35176)
+sprite_frames = SubResource("SpriteFrames_v2tx7")
+flip_h = true
+
+[node name="Impatience" parent="." unique_id=246791719 instance=ExtResource("5_6wbbw")]
+visible = false
+scale = Vector2(2.04, 2.04)
+transform = Transform2D(2.04, 0, 0, 2.04, 0, 0)
+
+[node name="Timer" type="Timer" parent="." unique_id=1151355301]
+
+[node name="TimerLabel" type="Label" parent="." unique_id=803866601]
+offset_right = 40.0
+offset_bottom = 23.0

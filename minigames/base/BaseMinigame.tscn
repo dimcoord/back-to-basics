@@ -3,30 +3,8 @@
 [ext_resource type="Script" uid="uid://cubodlfpmhnk8" path="res://minigames/base/base_minigame.gd" id="1_44y55"]
 [ext_resource type="Resource" uid="uid://bmh145uvi0a2f" path="res://narrative/global/shared_barks.dialogue" id="2_xavyq"]
 [ext_resource type="PackedScene" uid="uid://cdvuidhh5sjs2" path="res://ui/dialogue/balloon.tscn" id="3_ub2vl"]
-[ext_resource type="Texture2D" uid="uid://bjgfn5tycgeai" path="res://assets/sprites/Kompor.png" id="4_cuali"]
-[ext_resource type="Texture2D" uid="uid://npr0t5f7k8pn" path="res://assets/sprites/icon.svg" id="5_quf0y"]
 
 [node name="BaseMinigame" type="Node2D" unique_id=772202390]
 script = ExtResource("1_44y55")
 dialogue_resource = ExtResource("2_xavyq")
 balloon_scene = ExtResource("3_ub2vl")
-
-[node name="Kompor" type="Sprite2D" parent="." unique_id=1218589937]
-position = Vector2(436, 222)
-texture = ExtResource("4_cuali")
-
-[node name="Rak" type="Sprite2D" parent="." unique_id=57527075]
-position = Vector2(645, 145)
-texture = ExtResource("5_quf0y")
-
-[node name="Laci" type="Sprite2D" parent="." unique_id=557115175]
-position = Vector2(650, 304)
-texture = ExtResource("5_quf0y")
-
-[node name="Wastefel" type="Sprite2D" parent="." unique_id=1564389862]
-position = Vector2(215, 224)
-texture = ExtResource("5_quf0y")
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1560101273]
-limit_left = 0
-limit_top = 0

@@ -1,6 +1,296 @@
 [gd_scene format=3 uid="uid://mty8e77qneai"]
 
 [ext_resource type="Script" uid="uid://c4fi18i4gf7h1" path="res://minigames/heat_it/heat_it.gd" id="1_geckb"]
+[ext_resource type="Texture2D" uid="uid://dyynqmtxkmhrb" path="res://minigames/heat_it/assets/Kompor(kecil)-Sheet.png" id="2_uj8yt"]
+[ext_resource type="Texture2D" uid="uid://ctxnk8lvhja5k" path="res://minigames/heat_it/assets/Kompor(Besar)-Sheet.png" id="2_w0tda"]
+[ext_resource type="Texture2D" uid="uid://crxpjjbyjg0rw" path="res://minigames/heat_it/assets/Kompor(Sedang)-Sheet.png" id="3_dqjh8"]
+[ext_resource type="Texture2D" uid="uid://dtwxcm2eq22t" path="res://minigames/heat_it/assets/Kompor.png" id="4_guoi8"]
+[ext_resource type="Texture2D" uid="uid://d1w0xf7xt1mgx" path="res://minigames/heat_it/assets/Wok(dingin).png" id="6_aa85j"]
+[ext_resource type="Texture2D" uid="uid://csohpjux38vqg" path="res://minigames/heat_it/assets/Wok(Panas)-Sheet.png" id="7_2k1l3"]
+[ext_resource type="Texture2D" uid="uid://depp4fn4aohx2" path="res://minigames/heat_it/assets/Wok(sedang)-Sheet.png" id="8_ui0lq"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="9_2k1l3"]
+[ext_resource type="PackedScene" uid="uid://dex5c20ou5odd" path="res://minigames/impatience.tscn" id="10_ui0lq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aa85j"]
+atlas = ExtResource("2_w0tda")
+region = Rect2(0, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2k1l3"]
+atlas = ExtResource("2_w0tda")
+region = Rect2(115, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ui0lq"]
+atlas = ExtResource("2_w0tda")
+region = Rect2(230, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jxa4g"]
+atlas = ExtResource("2_w0tda")
+region = Rect2(345, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ngp8w"]
+atlas = ExtResource("3_dqjh8")
+region = Rect2(0, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibbh0"]
+atlas = ExtResource("3_dqjh8")
+region = Rect2(115, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u2c7w"]
+atlas = ExtResource("3_dqjh8")
+region = Rect2(230, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bxhav"]
+atlas = ExtResource("3_dqjh8")
+region = Rect2(345, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tnoy3"]
+atlas = ExtResource("2_uj8yt")
+region = Rect2(0, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2m15r"]
+atlas = ExtResource("2_uj8yt")
+region = Rect2(115, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w0tda"]
+atlas = ExtResource("2_uj8yt")
+region = Rect2(230, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dqjh8"]
+atlas = ExtResource("2_uj8yt")
+region = Rect2(345, 0, 115, 65)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_v2tx7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aa85j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2k1l3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ui0lq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jxa4g")
+}],
+"loop": 1,
+"name": &"large_fire",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ngp8w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ibbh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u2c7w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bxhav")
+}],
+"loop": 1,
+"name": &"medium_fire",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_guoi8")
+}],
+"loop": 1,
+"name": &"off",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tnoy3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2m15r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w0tda")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dqjh8")
+}],
+"loop": 1,
+"name": &"small_fire",
+"speed": 5.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vo5kl"]
+atlas = ExtResource("7_2k1l3")
+region = Rect2(0, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bkxte"]
+atlas = ExtResource("7_2k1l3")
+region = Rect2(115, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lq2yy"]
+atlas = ExtResource("7_2k1l3")
+region = Rect2(230, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_po00r"]
+atlas = ExtResource("7_2k1l3")
+region = Rect2(345, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hmb5f"]
+atlas = ExtResource("8_ui0lq")
+region = Rect2(0, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5yq4y"]
+atlas = ExtResource("8_ui0lq")
+region = Rect2(115, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_06p2f"]
+atlas = ExtResource("8_ui0lq")
+region = Rect2(230, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2y1tc"]
+atlas = ExtResource("8_ui0lq")
+region = Rect2(345, 0, 115, 65)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_548rt"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_aa85j")
+}],
+"loop": 1,
+"name": &"cold",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vo5kl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bkxte")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lq2yy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_po00r")
+}],
+"loop": 1,
+"name": &"hot",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hmb5f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5yq4y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_06p2f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2y1tc")
+}],
+"loop": 1,
+"name": &"warm",
+"speed": 5.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_6fpk7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_2k1l3")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="HeatIt" type="Node2D" unique_id=1997922334]
 script = ExtResource("1_geckb")
+
+[node name="TempBar" type="ProgressBar" parent="." unique_id=1537846067]
+offset_left = 694.0
+offset_top = 245.0
+offset_right = 900.0
+offset_bottom = 272.0
+max_value = 500.0
+show_percentage = false
+
+[node name="Label" type="Label" parent="TempBar" unique_id=2007652845]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ImpatienceMeter" type="ProgressBar" parent="." unique_id=1537846068]
+offset_left = 44.0
+offset_top = 169.0
+offset_right = 244.0
+offset_bottom = 196.0
+
+[node name="ImpatienceTimer" type="Timer" parent="ImpatienceMeter" unique_id=569135781]
+wait_time = 15.0
+one_shot = true
+
+[node name="Stove" type="AnimatedSprite2D" parent="." unique_id=2068259307]
+texture_filter = 1
+position = Vector2(800.1298, 505.8125)
+scale = Vector2(6.732693, 6.7326927)
+sprite_frames = SubResource("SpriteFrames_v2tx7")
+animation = &"small_fire"
+
+[node name="Pan" type="AnimatedSprite2D" parent="." unique_id=1673047556]
+texture_filter = 1
+position = Vector2(829.1299, 347.8125)
+scale = Vector2(6.732693, 6.7326927)
+sprite_frames = SubResource("SpriteFrames_548rt")
+animation = &"hot"
+
+[node name="HSlider" type="VSlider" parent="." unique_id=1017399838]
+offset_left = 657.0
+offset_top = 581.0
+offset_right = 736.0
+offset_bottom = 658.92004
+rotation = 3.1415927
+max_value = 3.0
+
+[node name="Character" type="AnimatedSprite2D" parent="." unique_id=565759011]
+texture_filter = 1
+position = Vector2(161, 419.99997)
+scale = Vector2(2.258621, 2.2464955)
+sprite_frames = SubResource("SpriteFrames_6fpk7")
+flip_h = true
+
+[node name="Impatience" parent="." unique_id=246791719 instance=ExtResource("10_ui0lq")]
+offset = Vector2(-300, -200)
+scale = Vector2(3.105, 3.105)
+transform = Transform2D(3.105, 0, 0, 3.105, -300, -200)
+
+[node name="Timer" type="Timer" parent="." unique_id=1417145164]
+wait_time = 60.0
+one_shot = true
+
+[node name="TimerLabel" type="Label" parent="." unique_id=910981089]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 543.0
+offset_top = 30.0
+offset_right = 583.0
+offset_bottom = 219.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 137
+
+[connection signal="timeout" from="ImpatienceMeter/ImpatienceTimer" to="." method="_on_impatience_timer_timeout"]

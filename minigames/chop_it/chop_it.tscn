@@ -1,6 +1,135 @@
 [gd_scene format=3 uid="uid://sceond3kc5fs"]
 
 [ext_resource type="Script" uid="uid://difilxjudw3mt" path="res://minigames/chop_it/chop_it.gd" id="1_geiao"]
+[ext_resource type="Texture2D" uid="uid://6vktcj2h1mt8" path="res://minigames/chop_it/assets/Talenan.png" id="2_ccbag"]
+[ext_resource type="Texture2D" uid="uid://d1pkq1ljqgtgo" path="res://minigames/chop_it/assets/Daun Bawang-Cut.png" id="3_ouuar"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_ua1mg"]
+[ext_resource type="Texture2D" uid="uid://by02wons27g1f" path="res://minigames/chop_it/assets/Knife(POV).png" id="5_gyv8a"]
+[ext_resource type="PackedScene" uid="uid://bt3670ncd1irr" path="res://minigames/chop_it/rhythm.tscn" id="6_nrfsn"]
+[ext_resource type="AudioStream" uid="uid://ro6du0u5h86q" path="res://assets/audio/apalah.wav" id="7_ouuar"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3ol5w"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(0, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_flqql"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(115, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_34tgv"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(230, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k4p1n"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(345, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xq2cu"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(460, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vw21t"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(575, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_muvt3"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(690, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dwlqc"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(805, 0, 115, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3528o"]
+atlas = ExtResource("3_ouuar")
+region = Rect2(920, 0, 115, 65)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_v2tx7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3ol5w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_flqql")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_34tgv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k4p1n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xq2cu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vw21t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_muvt3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dwlqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3528o")
+}],
+"loop": 1,
+"name": &"leek",
+"speed": 5.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_548rt"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_ua1mg")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="ChopIt" type="Node2D" unique_id=842226376]
 script = ExtResource("1_geiao")
+
+[node name="CuttingBoard" type="Sprite2D" parent="." unique_id=1440403040]
+texture_filter = 1
+position = Vector2(826, 499)
+scale = Vector2(8.984783, 8.303846)
+texture = ExtResource("2_ccbag")
+
+[node name="Ingredients" type="AnimatedSprite2D" parent="." unique_id=855992660]
+position = Vector2(751.00006, 468.00003)
+scale = Vector2(4.315385, 4.3153844)
+sprite_frames = SubResource("SpriteFrames_v2tx7")
+animation = &"leek"
+
+[node name="Character" type="AnimatedSprite2D" parent="." unique_id=794064215]
+position = Vector2(191, 434)
+scale = Vector2(2.0611415, 2.0611413)
+sprite_frames = SubResource("SpriteFrames_548rt")
+flip_h = true
+
+[node name="Knife" type="Sprite2D" parent="." unique_id=1761582861]
+texture_filter = 1
+position = Vector2(961.00006, 485.00003)
+scale = Vector2(10.069231, 10.069231)
+texture = ExtResource("5_gyv8a")
+
+[node name="Rhythm" parent="." unique_id=246791719 instance=ExtResource("6_nrfsn")]
+offset = Vector2(-100, -100)
+scale = Vector2(2.005, 2.005)
+transform = Transform2D(2.005, 0, 0, 2.005, -100, -100)
+
+[node name="KnifeGuide" type="Line2D" parent="." unique_id=250175207]
+
+[node name="PerfectionistOverlay" type="Control" parent="." unique_id=1990321388]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1610274207]
+stream = ExtResource("7_ouuar")
+autoplay = true

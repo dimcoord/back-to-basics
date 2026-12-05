@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://owtpnhtxtt22"]
+
+[ext_resource type="Script" uid="uid://crb21pm2p5bi5" path="res://minigames/mix_it/cursor/stirring-spoon-ladle/ladle.gd" id="1_42bca"]
+[ext_resource type="Texture2D" uid="uid://bygedbs2f7to0" path="res://minigames/mix_it/assets/Stirring-Spoon-export.png" id="1_jha2n"]
+
+[node name="LadleCursor" type="CanvasLayer" unique_id=1121960873]
+script = ExtResource("1_42bca")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1556528500]
+position = Vector2(7.0000305, -30.999985)
+scale = Vector2(3.7153847, 3.7153847)
+texture = ExtResource("1_jha2n")
