@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://c1caw3npipsv3"]
+
+[ext_resource type="Texture2D" uid="uid://r67cn37ltx76" path="res://narrative/backgrounds/dining theo.png" id="1_t076p"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="2_p7ijw"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="3_y4kkj"]
+[ext_resource type="AudioStream" uid="uid://dtlc6wgkiyhkq" path="res://assets/audio/bgm/Dialogue.wav" id="4_3qvwr"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dlpeq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_p7ijw")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="GameplayScene" type="Node2D" unique_id=575089461]
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1148949813]
+texture_filter = 1
+position = Vector2(576.25, 322.5)
+scale = Vector2(4.0473685, 3.7732558)
+texture = ExtResource("1_t076p")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1642350870]
+offset_left = -3.0
+offset_top = -9.0
+offset_right = 1166.0
+offset_bottom = 652.0
+color = Color(0, 0, 0, 0.58431375)
+
+[node name="Bianca" type="AnimatedSprite2D" parent="." unique_id=1121869113]
+texture_filter = 1
+position = Vector2(171, 351)
+scale = Vector2(2.825, 2.8403206)
+sprite_frames = SubResource("SpriteFrames_dlpeq")
+flip_h = true
+
+[node name="Theo" type="Sprite2D" parent="." unique_id=1690660566]
+texture_filter = 1
+position = Vector2(1012.00006, 354)
+scale = Vector2(2.4108906, 2.6238937)
+texture = ExtResource("3_y4kkj")
+
+[node name="BGM" type="AudioStreamPlayer" parent="." unique_id=305658585]
+stream = ExtResource("4_3qvwr")

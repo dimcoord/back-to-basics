@@ -1,11 +1,34 @@
-~ intro
-Nathan: [[Hi|Hello|Howdy]], this is some dialogue.
-Nathan: Here are some choices.
-- First one
-	Nathan: You picked the first one.
-- Second one
-	Nathan: You picked the second one.
-- Start again => intro
-- End the conversation => END
-Nathan: For more information see the online documentation.
+# ============================================================================
+# SHARED BARKS — kalimat pendek saat bad habit muncul / berhasil dilawan
+# ----------------------------------------------------------------------------
+# Format Dialogue Manager. Bark = satu-dua baris singkat, tanpa pilihan.
+# Cue dinamai sesuai habit. Dipanggil cepat dari minigame (opsional).
+#
+# Catatan: saat ini minigame memakai teks bark internal (habit_bark di kode).
+# File ini disiapkan jika nanti mau memindahkannya ke Dialogue Manager.
+# ============================================================================
+
+
+~ impatience
+KOKI: Cepat! Naikkan api sekarang juga—tak perlu tunggu!
+=> END
+
+
+~ wasteful
+KOKI: Buang saja yang tak simetris. Estetika itu segalanya!
+=> END
+
+
+~ impulsiveness
+KOKI: Tambah sedikit bumbu lagi... yang berani bereksperimen itu hebat!
+=> END
+
+
+~ carelessness
+KOKI: Sudah matang kok. Angkat saja, tak usah dicek!
+=> END
+
+
+~ resisted
+KOKI: Tidak. Aku akan menunggu. Aku akan teliti.
 => END

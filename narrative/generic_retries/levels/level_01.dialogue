@@ -1,4 +1,33 @@
-~ feedback_perfectionist
-Mentor: Kamu terlalu sibuk mengukur potongan bawang itu sampai lupa wajannya sudah dingin.
-Mentor: Dulu kamu memasak untuk memberi makan orang, bukan untuk difoto juri. Coba lagi, rasakan pisaunya.
+# ============================================================================
+# LEVEL 01 — Feedback / dialog mentor setelah minigame
+# ----------------------------------------------------------------------------
+# Format Dialogue Manager. Panggil salah satu cue dari kode, mis:
+#   var res := load("res://narrative/generic_retries/levels/level_01.dialogue")
+#   DialogueManager.show_dialogue_balloon(res, "feedback_wasteful")
+#
+# Tiap cue dibedakan per bad habit yang muncul saat minigame.
+# ============================================================================
+
+
+~ feedback_wasteful
+MENTOR: Kau terlalu sibuk mengukur potongan sampai lupa wajannya sudah dingin.
+MENTOR: Memasak itu untuk memberi makan orang, bukan untuk difoto juri. Coba lagi—rasakan pisaunya.
+=> END
+
+
+~ feedback_impatience
+MENTOR: Api itu bukan tombol. Ia punya waktunya sendiri.
+MENTOR: Kesabaranmu yang menentukan matangnya, bukan besarnya nyala.
+=> END
+
+
+~ feedback_impulsiveness
+MENTOR: Menambah bumbu tanpa rencana bukan kreativitas—itu pelarian dari rasa takut.
+MENTOR: Kenali rasa dasarnya dulu sebelum kau menutupinya.
+=> END
+
+
+~ feedback_carelessness
+MENTOR: Kau mengangkat terlalu cepat. Tak sempat mengecek, tak sempat merenung.
+MENTOR: Ketelitian dimulai dari hal kecil: berhenti, dan perhatikan.
 => END

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bb1f8mnngeogg"
-path="res://.godot/imported/SkillCheck(Ring).png-a1e3e49a972624842190a65524d14271.ctex"
+uid="uid://ctpv02cw2j07"
+path="res://.godot/imported/theo-neutral.png-124678cdc1c3d54107579c20cc4f5ab7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/SkillCheck(Ring).png"
-dest_files=["res://.godot/imported/SkillCheck(Ring).png-a1e3e49a972624842190a65524d14271.ctex"]
+source_file="res://assets/sprites/theo-neutral.png"
+dest_files=["res://.godot/imported/theo-neutral.png-124678cdc1c3d54107579c20cc4f5ab7.ctex"]
 
 [params]
 

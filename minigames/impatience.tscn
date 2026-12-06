@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dex5c20ou5odd"]
 
 [ext_resource type="Script" uid="uid://d123pgvmbgob6" path="res://minigames/impatience.gd" id="1_fqbvo"]
-[ext_resource type="Texture2D" uid="uid://bb1f8mnngeogg" path="res://assets/sprites/SkillCheck(Ring).png" id="1_lt0ft"]
+[ext_resource type="Texture2D" uid="uid://bb1f8mnngeogg" path="res://assets/sprites/skill_check(ring).png" id="1_lt0ft"]
 [ext_resource type="Texture2D" uid="uid://xwgf1b4p0pmm" path="res://assets/sprites/SkillCheck(Arrow).png" id="2_fqbvo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v2tx7"]

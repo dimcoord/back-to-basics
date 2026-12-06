@@ -1,11 +1,53 @@
 [gd_scene format=3 uid="uid://vax3rombmt2s"]
 
+[ext_resource type="Script" uid="uid://dvlc5p3g80gmp" path="res://narrative/prologue_scene.gd" id="1_apk17"]
 [ext_resource type="Texture2D" uid="uid://r67cn37ltx76" path="res://narrative/backgrounds/dining theo.png" id="1_m8efa"]
+[ext_resource type="Texture2D" uid="uid://b5gpxofexulf5" path="res://narrative/backgrounds/dapur bianca berantakan.png" id="2_0ndvd"]
+[ext_resource type="AudioStream" uid="uid://dtlc6wgkiyhkq" path="res://assets/audio/bgm/Dialogue.wav" id="3_0ndvd"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="3_mr2ur"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="4_gfpb0"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ricxu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_mr2ur")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="PrologueScene" type="Node2D" unique_id=570745670]
+script = ExtResource("1_apk17")
+prologue_dialogue_path = "uid://b0nminmbi22q2"
+second_background_texture = ExtResource("1_m8efa")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=475820067]
 texture_filter = 1
 position = Vector2(576.25, 322.5)
 scale = Vector2(4.0473685, 3.7732558)
-texture = ExtResource("1_m8efa")
+texture = ExtResource("2_0ndvd")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=863641022]
+offset_left = -3.0
+offset_top = -9.0
+offset_right = 1166.0
+offset_bottom = 652.0
+color = Color(0, 0, 0, 0.58431375)
+
+[node name="Bianca" type="AnimatedSprite2D" parent="." unique_id=1105928931]
+texture_filter = 1
+position = Vector2(171, 351)
+scale = Vector2(2.825, 2.8403206)
+sprite_frames = SubResource("SpriteFrames_ricxu")
+flip_h = true
+
+[node name="Theo" type="Sprite2D" parent="." unique_id=795825457]
+texture_filter = 1
+position = Vector2(1012.00006, 354)
+scale = Vector2(2.4108906, 2.6238937)
+texture = ExtResource("4_gfpb0")
+
+[node name="BGM" type="AudioStreamPlayer" parent="." unique_id=1502674506]
+stream = ExtResource("3_0ndvd")

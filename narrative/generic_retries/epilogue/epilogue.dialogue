@@ -1,11 +1,15 @@
 ~ start
-Nathan: [[Hi|Hello|Howdy]], this is some dialogue.
-Nathan: Here are some choices.
-- First one
-	Nathan: You picked the first one.
-- Second one
-	Nathan: You picked the second one.
-- Start again => start
-- End the conversation => END
-Nathan: For more information see the online documentation.
+Bianca: (Lewat Telepon) Selamat siang Theo, aku tahu kita sudah lama tidak berkontak… tapi kali ini aku butuh bantuanmu, mungkin kamu sudah mendengar kabarku…
+Theo: (Lewat Telepon) Iya Bi, beritamu nyebarnya kenceng banget dan aku udah sempat dengar kok. Syukurlah kamu masih bisa berdiri. Ada apa, Bi?
+Bianca: (Lewat Telepon) Secara fisik aku pulih, tapi… aku mengalami amnesia parsial pasca-trauma.
+Theo: (Lewat Telepon) Wah, kamu masih ingat aku siapa kan?
+Bianca: (Lewat Telepon) Nggak jadi deh minta tolongnya.
+Theo: (Lewat Telepon) Bercanda, Bi…. Iya, maaf, maaf. Terus, bagian mana yang hilang?
+Bianca: (Lewat Telepon) Aku masih ingat siapa namaku, aku masih ingat orang-orang di sekitarku, dan aku masih ingat kalau aku ini seorang koki. Tapi saat kemarin aku mencoba berdiri di depan kompor apartemenku… kepalaku kosong melompong.
+Bianca: (Lewat Telepon) Semua resep rumit, teknik tingkat tinggi, sampai kepekaan lidahku yang dulu—semuanya hilang total! Yang tersisa di tubuhku cuma kebiasaan-kebiasaan burukku di dapur mewah dulu. Tanganku langsung memutar api paling besar, membuang setengah bahan karena terlihat jelek, melempar bumbu tanpa takaran… tapi tanpa insting lamaku, hasil akhirnya hancur berantakan!
+Theo: (Lewat Telepon) Selama ini kamu bertahan hidup mengandalkan insting liar dan ego, Bi. Sekarang insting itu hilang, yang tertinggal di tubuhmu hanya muscle memory liarnya saja.
+Bianca: (Lewat Telepon) Itu sebabnya aku menghubungimu. Aku tidak bisa kembali ke dapur lamaku dengan kepala kosong seperti pemula. Ajari aku lagi dari awal, Theo. Dari hal yang paling dasar.
+Theo: (Lewat Telepon) Datanglah ke restoranku sore ini setelah jam makan siang selesai. Tapi ingat, di dapurku tidak ada gelar Executive Chef dan tidak ada jalan pintas.
+Bianca: (Lewat Telepon) Aku mengerti. Terima kasih, Theo. Aku ke sana sekarang.
 => END
+

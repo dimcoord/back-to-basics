@@ -113,18 +113,18 @@ region_enabled = true
 region_rect = Rect2(150.88916, 213.71326, 2007.916, 3198.9668)
 
 [node name="Label-Back" type="Sprite2D" parent="Title" unique_id=630844964]
-position = Vector2(544, 118.99999)
-scale = Vector2(0.35978043, 0.3325688)
+position = Vector2(575.375, 135.3125)
+scale = Vector2(0.42240512, 0.43233946)
 texture = ExtResource("7_lvww8")
 
 [node name="Label-To" type="Sprite2D" parent="Title" unique_id=663988724]
-position = Vector2(787.125, 117.5625)
-scale = Vector2(0.32909182, 0.33906734)
+position = Vector2(865.5313, 133.10938)
+scale = Vector2(0.36620513, 0.42880353)
 texture = ExtResource("8_24l0l")
 
 [node name="Label-Basic" type="Sprite2D" parent="Title" unique_id=1066400807]
-position = Vector2(583, 245)
-scale = Vector2(0.3797405, 0.338685)
+position = Vector2(606.6875, 275.65625)
+scale = Vector2(0.41180137, 0.45470184)
 texture = ExtResource("9_ci3bv")
 
 [node name="DarkOverlay" type="CanvasLayer" parent="." unique_id=49248409]

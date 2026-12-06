@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cltmdoud6c1fx"
+path="res://.godot/imported/after_opening.dialogue-e35ad51ad0d97680fc037218c57f58b3.tres"
+
+[deps]
+
+source_file="res://narrative/generic_retries/prologue/after_opening.dialogue"
+dest_files=["res://.godot/imported/after_opening.dialogue-e35ad51ad0d97680fc037218c57f58b3.tres"]
+
+[params]
+
+defaults=true
