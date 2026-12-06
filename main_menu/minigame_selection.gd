@@ -30,11 +30,30 @@ var is_transitioning: bool = false
 
 
 # ==========================================
+# GUIDE / DIALOGUE
+# ==========================================
+
+@export_file("*.dialogue") var guide_dialogue_path: String = "res://narrative/generic_retries/levels/minigame_guide.dialogue"
+
+## Pemetaan station_id -> cue dialog panduan.
+const GUIDE_CUES := {
+	"chop_it": "guide_chop_it",
+	"heat_it": "guide_heat_it",
+	"mix_it": "guide_mix_it",
+	"time_it": "guide_time_it",
+}
+
+## Pemetaan station_id -> nama tombol/node highlight.
+var _balloon: CanvasLayer
+var _blink_tween: Tween
+var _blink_target: CanvasItem
+
+
+# ==========================================
 # STATION SETTINGS
 # ==========================================
 
-const MIX_STATION_POS := Vector2(485, 405)
-const TIME_STATION_POS := Vector2(838, 360)
+const TIME_STATION_POS := Vector2(506, 347)
 
 const STATION_SIZE := Vector2(150, 110)
 
@@ -94,19 +113,142 @@ func _ready() -> void:
 	# Register existing stations
 	_register_station($CutStation, "chop_it")
 	_register_station($HeatStation, "heat_it")
+	_register_station($MixStation, "mix_it")
 
 	# Create stations through code if they do not exist
-	var mix_station := _ensure_station(
-		"MixStation",
-		MIX_STATION_POS
-	)
-	_register_station(mix_station, "mix_it")
 
 	var time_station := _ensure_station(
 		"TimeStation",
 		TIME_STATION_POS
 	)
 	_register_station(time_station, "time_it")
+
+	# Siapkan ring highlight untuk semua stasiun (disembunyikan dulu).
+	for station_id in _stations.keys():
+		_ensure_highlight(_stations[station_id] as Area2D)
+	_hide_all_highlights()
+
+	# Mulai panduan: sorot stasiun berikutnya & jelaskan lewat dialog Theo.
+	_update_guidance()
+
+
+# ==========================================
+# GUIDANCE
+# ==========================================
+
+## Perbarui highlight & dialog panduan sesuai stasiun giliran saat ini.
+func _update_guidance() -> void:
+	var next_id := GameManager.get_next_station()
+
+	# Matikan highlight lama.
+	_stop_blink()
+
+	if next_id.is_empty():
+		# Semua stasiun selesai.
+		if instruction:
+			instruction.text = "Semua tahap selesai! Hebat."
+		_show_dialogue("all_done")
+		return
+
+	if instruction:
+		instruction.text = "Giliran: %s. Ikuti panduan Theo." % _station_label(next_id)
+
+	_start_blink(next_id)
+	_show_dialogue(GUIDE_CUES.get(next_id, ""))
+
+
+## Ambil node visual highlight stasiun (ring yang dibuat otomatis).
+func _station_visual(station_id: String) -> CanvasItem:
+	var area := _stations.get(station_id) as Area2D
+	if area == null:
+		return null
+	_ensure_highlight(area)
+	return area.get_node_or_null("Highlight") as CanvasItem
+
+
+## Buat ring highlight di posisi & ukuran collision shape stasiun.
+func _ensure_highlight(area: Area2D) -> void:
+	if area.get_node_or_null("Highlight") != null:
+		return
+
+	var shape_node := area.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	var offset := Vector2.ZERO
+	var radius := Vector2(60, 45)
+	if shape_node:
+		offset = shape_node.position
+		if shape_node.shape is RectangleShape2D:
+			radius = (shape_node.shape as RectangleShape2D).size * 0.5
+		elif shape_node.shape is CapsuleShape2D:
+			var cap := shape_node.shape as CapsuleShape2D
+			radius = Vector2(cap.radius, cap.height * 0.5)
+
+	var highlight := Node2D.new()
+	highlight.name = "Highlight"
+	highlight.position = offset
+
+	var line := Line2D.new()
+	line.width = 6.0
+	line.default_color = Color(1.0, 0.9, 0.2, 0.9)
+	line.antialiased = true
+	line.closed = true
+
+	var points := PackedVector2Array()
+	var steps := 48
+	var rx := radius.x + 10.0
+	var ry := radius.y + 10.0
+	for i in steps:
+		var a := TAU * float(i) / float(steps)
+		points.append(Vector2(cos(a) * rx, sin(a) * ry))
+	line.points = points
+
+	highlight.add_child(line)
+	area.add_child(highlight)
+
+
+func _start_blink(station_id: String) -> void:
+	# Sembunyikan semua ring dulu, hanya stasiun aktif yang berkedip.
+	_hide_all_highlights()
+
+	_blink_target = _station_visual(station_id)
+	if _blink_target == null:
+		return
+
+	_blink_target.visible = true
+	_blink_target.modulate = Color(1, 1, 1, 1)
+	_blink_tween = create_tween().set_loops()
+	_blink_tween.tween_property(_blink_target, "modulate:a", 0.2, 0.5)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_blink_tween.tween_property(_blink_target, "modulate:a", 1.0, 0.5)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _hide_all_highlights() -> void:
+	for station_id in _stations.keys():
+		var area := _stations[station_id] as Area2D
+		if area == null:
+			continue
+		var hl := area.get_node_or_null("Highlight") as CanvasItem
+		if hl and is_instance_valid(hl):
+			hl.visible = false
+
+
+func _stop_blink() -> void:
+	if _blink_tween and _blink_tween.is_valid():
+		_blink_tween.kill()
+	_blink_tween = null
+	if _blink_target and is_instance_valid(_blink_target):
+		_blink_target.visible = false
+	_blink_target = null
+
+
+func _show_dialogue(cue: String) -> void:
+	if cue.is_empty():
+		return
+	var resource := load(guide_dialogue_path) as DialogueResource
+	if resource == null:
+		push_warning("MinigameSelection: guide dialogue tidak ditemukan di '%s'." % guide_dialogue_path)
+		return
+	_balloon = DialogueManager.show_dialogue_balloon(resource, cue) as CanvasLayer
 
 
 # ==========================================
@@ -265,9 +407,34 @@ func _on_station_clicked(
 	if is_transitioning:
 		return
 
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			open_minigame(station_id)
+	if not (event is InputEventMouseButton):
+		return
+
+	if not (event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		return
+
+	# Cegah klik tembus ke balloon yang sedang tampil.
+	if is_instance_valid(_balloon):
+		return
+
+	# Gate urutan: hanya stasiun giliran yang boleh dimainkan.
+	if not GameManager.can_play_station(station_id):
+		_reject_wrong_order(station_id)
+		return
+
+	open_minigame(station_id)
+
+
+## Pemain memilih stasiun di luar urutan -> Theo menegur lewat dialog.
+func _reject_wrong_order(station_id: String) -> void:
+	if is_instance_valid(_balloon):
+		return
+	# Sorot ulang stasiun yang benar agar jelas.
+	if instruction:
+		var next_id := GameManager.get_next_station()
+		if not next_id.is_empty():
+			instruction.text = "Bukan itu. Giliran: %s." % _station_label(next_id)
+	_show_dialogue("wrong_order")
 
 
 # ==========================================
@@ -334,6 +501,7 @@ func open_minigame(station_id: String) -> void:
 	var target_zoom := get_station_zoom(station_id)
 
 	is_transitioning = true
+	_stop_blink()
 
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

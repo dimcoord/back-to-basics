@@ -162,6 +162,10 @@ func finish_minigame() -> void:
 	elif fundamental_score >= 50: grade = "B"
 
 	GameManager.complete_fundamental(fundamental_name.to_lower(), fundamental_score)
+	# Tandai stasiun selesai bila pemain lulus (skor >= 50 / grade B ke atas),
+	# agar urutan di dapur maju ke stasiun berikutnya.
+	if fundamental_score >= 50.0 and minigame_id != "base":
+		GameManager.mark_station_completed(minigame_id)
 	if hud:
 		hud.set_score(fundamental_score)
 		hud.show_result(fundamental_score, grade)

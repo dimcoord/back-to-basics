@@ -4,12 +4,17 @@
 [ext_resource type="Texture2D" uid="uid://bin6jh3det0j4" path="res://assets/sprites/Dapur.png" id="1_ldg12"]
 [ext_resource type="PackedScene" uid="uid://sceond3kc5fs" path="res://minigames/chop_it/chop_it.tscn" id="2_ys1tr"]
 [ext_resource type="PackedScene" uid="uid://mty8e77qneai" path="res://minigames/heat_it/heat_it.tscn" id="4_ugc4q"]
+[ext_resource type="Texture2D" uid="uid://bssblfdb5kkkq" path="res://assets/sprites/Mangkuk-Adonan.png" id="5_2mb8d"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cao1e"]
 size = Vector2(151, 94)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0wa7h"]
 size = Vector2(139, 96)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_2mb8d"]
+radius = 42.0
+height = 84.0
 
 [node name="MinigameSelection" type="Node2D" unique_id=418925244]
 script = ExtResource("1_gd1jy")
@@ -48,3 +53,16 @@ shape = SubResource("RectangleShape2D_cao1e")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HeatStation" unique_id=272422783]
 position = Vector2(697.5, 333)
 shape = SubResource("RectangleShape2D_0wa7h")
+
+[node name="MixStation" type="Area2D" parent="." unique_id=767110338]
+position = Vector2(7, -208)
+
+[node name="Sprite2D" type="Sprite2D" parent="MixStation" unique_id=1793718965]
+texture_filter = 1
+position = Vector2(908.99994, 367.99997)
+scale = Vector2(1.8663042, 1.8903843)
+texture = ExtResource("5_2mb8d")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MixStation" unique_id=1149231477]
+position = Vector2(909, 375)
+shape = SubResource("CapsuleShape2D_2mb8d")

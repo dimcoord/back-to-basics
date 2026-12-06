@@ -7,3 +7,4 @@
 - Wants narrative dialogue to double as pacing: use dialogue to explain the bad habits and stretch out the session so the game doesn't feel too short. Confidence: 0.6
 - Prefers the assistant to scaffold the structure/skeleton for a feature (files, hooks, cues, wiring) using the installed plugin's native/default format, so he only has to fill in the content himself. Confidence: 0.7
 - Wants assets and content (e.g. background PNGs, dialogue text/paths) exposed as `@export` properties in the Inspector rather than hardcoded, so he can swap them himself without touching code. Confidence: 0.75
+- Wants all narrative dialogue to live in the shared Dialogue Manager `.dialogue` files (same format/location as before, e.g. `narrative/generic_retries/levels/`), not hardcoded as strings inside a feature's own script. Confidence: 0.8

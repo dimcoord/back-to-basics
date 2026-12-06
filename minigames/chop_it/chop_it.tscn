@@ -95,33 +95,33 @@ animations = [{
 script = ExtResource("1_geiao")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1057623281]
-position = Vector2(575.25, 322)
-scale = Vector2(4.0333333, 3.8023255)
+position = Vector2(577.25006, 322)
+scale = Vector2(4.0473685, 3.8023255)
 texture = ExtResource("2_ua1mg")
 
 [node name="CuttingBoard" type="Sprite2D" parent="." unique_id=1440403040]
 texture_filter = 1
-position = Vector2(826, 499)
+position = Vector2(821.62506, 461.24997)
 scale = Vector2(8.984783, 8.303846)
 texture = ExtResource("2_ccbag")
 
 [node name="Ingredients" type="AnimatedSprite2D" parent="." unique_id=855992660]
 texture_filter = 1
-position = Vector2(751.00006, 468.00003)
+position = Vector2(746.6251, 430.25)
 scale = Vector2(4.315385, 4.3153844)
 sprite_frames = SubResource("SpriteFrames_v2tx7")
 animation = &"leek"
 
 [node name="Character" type="AnimatedSprite2D" parent="." unique_id=794064215]
 texture_filter = 1
-position = Vector2(184, 392)
-scale = Vector2(2.7753983, 2.6448562)
+position = Vector2(205.39182, 359.85495)
+scale = Vector2(3.070458, 2.9509995)
 sprite_frames = SubResource("SpriteFrames_548rt")
 flip_h = true
 
 [node name="Knife" type="Sprite2D" parent="." unique_id=1761582861]
 texture_filter = 1
-position = Vector2(961.00006, 485.00003)
+position = Vector2(956.6251, 447.25)
 scale = Vector2(10.069231, 10.069231)
 texture = ExtResource("5_gyv8a")
 

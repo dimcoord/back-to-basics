@@ -68,7 +68,9 @@ func _run_flow() -> void:
 	await _fade_to(1.0)
 	await _show_caption()
 	_swap_background()
-	_setup_portraits() 
+	# JANGAN _setup_portraits() ulang di sini: saat ini portrait mungkin
+	# sedang redup/boost, sehingga base warna & skala ikut tercemar.
+	_reset_portraits_to_base()
 	_park_portraits_offscreen()
 	await _fade_to(0.0)
 	await _slide_portraits_in()
@@ -111,6 +113,14 @@ func _setup_portraits() -> void:
 			_base_modulate[key] = child.modulate
 			_base_scale[key] = child.scale
 			_base_position[key] = child.position
+
+## Kembalikan semua portrait ke warna & skala dasar (tanpa menyentuh posisi).
+func _reset_portraits_to_base() -> void:
+	for name_key in _portraits.keys():
+		var node: Node2D = _portraits[name_key]
+		if is_instance_valid(node):
+			node.modulate = _base_modulate[name_key]
+			node.scale = _base_scale[name_key]
 
 ## Sembunyikan semua portrait di luar kiri/kanan layar sesuai posisinya.
 func _park_portraits_offscreen() -> void:

@@ -21,6 +21,34 @@ var equipped_attachments: Dictionary = {
 var current_recipe_id: String = "sop_sayur"
 var is_cooking_active: bool = false
 
+# Urutan stasiun minigame sesuai alur memasak (bala-bala).
+const STATION_ORDER: Array[String] = ["chop_it", "heat_it", "mix_it", "time_it"]
+
+# Stasiun yang sudah diselesaikan pemain (persist antar-scene).
+var completed_stations: Array[String] = []
+
+func is_station_completed(station_id: String) -> bool:
+	return completed_stations.has(station_id)
+
+func mark_station_completed(station_id: String) -> void:
+	if not completed_stations.has(station_id):
+		completed_stations.append(station_id)
+
+## Stasiun berikutnya yang harus dimainkan, atau "" bila semua sudah selesai.
+func get_next_station() -> String:
+	for station_id in STATION_ORDER:
+		if not is_station_completed(station_id):
+			return station_id
+	return ""
+
+## Boleh dimainkan hanya jika stasiun ini adalah giliran berikutnya.
+func can_play_station(station_id: String) -> bool:
+	return get_next_station() == station_id
+
+func reset_station_progress() -> void:
+	completed_stations.clear()
+
+
 func complete_fundamental(fundamental_key: String, score: float) -> void:
 	if score >= 75.0:
 		mastered_fundamentals[fundamental_key] = true

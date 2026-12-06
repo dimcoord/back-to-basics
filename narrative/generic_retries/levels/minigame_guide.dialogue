@@ -1,0 +1,52 @@
+# ============================================================================
+# MINIGAME GUIDE — Panduan Theo di dapur (urut sesuai cara membuat bala-bala)
+# ----------------------------------------------------------------------------
+# Format Dialogue Manager. Dipanggil dari minigame_selection.gd berdasarkan
+# stasiun yang sedang menjadi giliran:
+#   guide_chop_it -> guide_heat_it -> guide_mix_it -> guide_time_it
+#
+# Cue "wrong_order" dipakai bila pemain memilih stasiun di luar urutan.
+# Cue "all_done" dipakai bila semua stasiun sudah selesai.
+# ============================================================================
+
+
+~ guide_chop_it
+Theo: Oke, mulai dari yang paling dasar. Ambil talenan itu—iya, yang ada pisaunya.
+Theo: Bala-bala butuh sayur yang rapi. Potong sayurnya mengikuti iramamu, jangan asal tebas.
+Theo: Ingat, tiap potongan dinilai dari ketepatanmu dengan ketukan. Santai, jangan buru-buru.
+Theo: Klik talenan itu kalau sudah siap.
+=> END
+
+
+~ guide_heat_it
+Theo: Bagus. Sekarang panaskan minyaknya. Lihat kompor di sebelah kanan itu.
+Theo: Jangan langsung gas besar—itu kebiasaan lamamu. Naikkan panasnya bertahap, ikuti ketukan.
+Theo: Jaga apinya di zona yang tepat sampai minyaknya siap. Klik kompornya.
+=> END
+
+
+~ guide_mix_it
+Theo: Nah, sekarang adonannya. Ambil mangkuk itu—yang berisi tepung dan bahan.
+Theo: Aduk mengikuti lingkaran dan iramanya. Jangan tambah bumbu sembarangan hanya karena gatal tangan.
+Theo: Konsistensi itu kuncinya. Klik mangkuknya kalau sudah siap mengaduk.
+=> END
+
+
+~ guide_time_it
+Theo: Terakhir, dan paling menentukan: waktu menggoreng. Lihat wajan itu.
+Theo: Goreng sampai matang sempurna, lalu angkat tepat di ketukan. Jangan terlalu cepat, jangan sampai gosong.
+Theo: Ini ujian kesabaranmu. Klik wajannya kalau sudah siap.
+=> END
+
+
+~ wrong_order
+Theo: Hei, tunggu dulu. Bukan begitu urutannya.
+Theo: Masak itu ada tahapnya: potong dulu, panaskan, aduk, baru goreng. Ikuti panduanku.
+Theo: Perhatikan yang berkedip—itu giliranmu sekarang.
+=> END
+
+
+~ all_done
+Theo: Semua tahap sudah kau lewati. Bala-bala pertamamu... tidak buruk juga.
+Theo: Tapi ini baru awal. Masih banyak yang harus kau latih dari dasar.
+=> END
