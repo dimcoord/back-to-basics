@@ -27,6 +27,11 @@ var _popup_tween: Tween
 var _result_panel: Control
 var _result_grade: Label
 var _result_score: Label
+var _replay_button: Button
+
+var _countdown_label: Label
+var _practice_label: Label
+var _fade_rect: ColorRect
 
 func _ready() -> void:
 	layer = 20
@@ -50,12 +55,16 @@ func _build() -> void:
 	_build_habit_panel()
 	_build_bark()
 	_build_popup()
+	_build_practice()
+	_build_countdown()
 	_build_result()
+	_build_fade()
 
 func _build_score() -> void:
 	var holder := VBoxContainer.new()
 	holder.position = Vector2(24, 20)
 	holder.custom_minimum_size = Vector2(260, 0)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(holder)
 
 	_score_label = Label.new()
@@ -73,11 +82,11 @@ func _build_score() -> void:
 
 func _build_beat_dots() -> void:
 	var center := CenterContainer.new()
+	_root.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	center.offset_top = 18
 	center.offset_bottom = 54
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(center)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -94,10 +103,10 @@ func _build_beat_dots() -> void:
 
 func _build_habit_panel() -> void:
 	var center := CenterContainer.new()
+	_root.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	center.offset_top = 70
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(center)
 
 	_habit_panel = PanelContainer.new()
 	_habit_panel.custom_minimum_size = Vector2(420, 0)
@@ -135,6 +144,7 @@ func _build_habit_panel() -> void:
 
 func _build_bark() -> void:
 	_bark_label = Label.new()
+	_root.add_child(_bark_label)
 	_bark_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_bark_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bark_label.offset_top = -110
@@ -143,30 +153,53 @@ func _build_bark() -> void:
 	_bark_label.offset_right = 300
 	_bark_label.add_theme_font_size_override("font_size", 18)
 	_bark_label.modulate.a = 0.0
-	_root.add_child(_bark_label)
 
 func _build_popup() -> void:
 	_popup = Label.new()
+	_root.add_child(_popup)
 	_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_popup.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_popup.add_theme_font_size_override("font_size", 28)
 	_popup.modulate.a = 0.0
-	_root.add_child(_popup)
+
+func _build_practice() -> void:
+	_practice_label = Label.new()
+	_root.add_child(_practice_label)
+	_practice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_practice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_practice_label.offset_top = -180
+	_practice_label.offset_bottom = -120
+	_practice_label.offset_left = -420
+	_practice_label.offset_right = 420
+	_practice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_practice_label.add_theme_font_size_override("font_size", 22)
+	_practice_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+	_practice_label.visible = false
+
+func _build_countdown() -> void:
+	_countdown_label = Label.new()
+	_root.add_child(_countdown_label)
+	_countdown_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_countdown_label.add_theme_font_size_override("font_size", 110)
+	_countdown_label.add_theme_color_override("font_color", SCORE_COLOR)
+	_countdown_label.visible = false
 
 func _build_result() -> void:
 	_result_panel = Control.new()
+	_root.add_child(_result_panel)
 	_result_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_panel.visible = false
-	_root.add_child(_result_panel)
 
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_panel.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -189,11 +222,29 @@ func _build_result() -> void:
 	_result_score.add_theme_font_size_override("font_size", 22)
 	box.add_child(_result_score)
 
-	var back := Button.new()
-	back.text = "Kembali ke Dapur"
-	back.custom_minimum_size = Vector2(260, 48)
-	back.pressed.connect(_on_back_pressed)
-	box.add_child(back)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 18)
+	box.add_child(buttons)
+
+	_replay_button = Button.new()
+	_replay_button.text = "Ulangi"
+	_replay_button.custom_minimum_size = Vector2(180, 48)
+	_replay_button.pressed.connect(_on_replay_pressed)
+	buttons.add_child(_replay_button)
+
+	var next_button := Button.new()
+	next_button.text = "Lanjut"
+	next_button.custom_minimum_size = Vector2(180, 48)
+	next_button.pressed.connect(_on_next_pressed)
+	buttons.add_child(next_button)
+
+func _build_fade() -> void:
+	_fade_rect = ColorRect.new()
+	_root.add_child(_fade_rect)
+	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade_rect.color = Color(0, 0, 0, 0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 # ---------------------------------------------------------------- events
 
@@ -236,6 +287,8 @@ func show_habit(title: String, bark: String) -> void:
 	_habit_bark.text = bark
 	_habit_gauge.value = 35.0
 	_habit_hint.modulate = Color(1, 1, 1, 1)
+	_habit_hint.text = "Tekan [SPASI] TEPAT di beat untuk melawan!"
+	_habit_hint.add_theme_color_override("font_color", GOOD_COLOR)
 	_habit_panel.visible = true
 	_event_pulse(_habit_panel)
 
@@ -271,18 +324,76 @@ func show_bark(text: String) -> void:
 	_bark_tween.tween_interval(1.6)
 	_bark_tween.tween_property(_bark_label, "modulate:a", 0.0, 0.6)
 
-func show_result(score: float, grade: String) -> void:
+# ---------------------------------------------------------------- practice
+
+func show_practice_prompt(text: String) -> void:
+	if _practice_label == null:
+		return
+	_practice_label.text = text
+	_practice_label.visible = true
+
+func hide_practice_prompt() -> void:
+	if _practice_label:
+		_practice_label.visible = false
+
+# ---------------------------------------------------------------- countdown
+
+func play_countdown(from_value: int = 3) -> void:
+	if _countdown_label == null:
+		return
+	if get_tree() == null:
+		return
+	_countdown_label.visible = true
+	for i in range(from_value, 0, -1):
+		_countdown_label.text = str(i)
+		_countdown_label.modulate.a = 1.0
+		_countdown_label.scale = Vector2(1.8, 1.8)
+		_countdown_label.pivot_offset = _countdown_label.size / 2.0
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(_countdown_label, "scale", Vector2.ONE, 0.5)\
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_countdown_label, "modulate:a", 0.15, 0.75)
+		await get_tree().create_timer(0.75).timeout
+
+	_countdown_label.text = "MULAI!"
+	_countdown_label.modulate.a = 1.0
+	_countdown_label.scale = Vector2.ONE
+	await get_tree().create_timer(0.4).timeout
+	_countdown_label.visible = false
+
+# ---------------------------------------------------------------- result
+
+func show_result(score: float, grade: String, can_replay: bool = true) -> void:
 	_result_panel.visible = true
 	_result_grade.text = grade
 	_result_score.text = "Skor akhir: %d" % roundi(score)
+	if _replay_button:
+		_replay_button.visible = can_replay
+
+func _on_replay_pressed() -> void:
+	_result_panel.visible = false
+	await _fade_out()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().reload_current_scene()
+
+func _on_next_pressed() -> void:
+	_result_panel.visible = false
+	await _fade_out()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://main_menu/minigame_selection.tscn")
+
+func _fade_out(duration: float = 1.0) -> void:
+	if _fade_rect == null:
+		return
+	var tw := create_tween()
+	tw.tween_property(_fade_rect, "color:a", 1.0, duration)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
 
 func _event_pulse(node: Control) -> void:
 	node.pivot_offset = node.size / 2.0
 	node.scale = Vector2(0.9, 0.9)
 	var tw := create_tween()
 	tw.tween_property(node, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK)
-
-func _on_back_pressed() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file("res://main_menu/minigame_selection.tscn")

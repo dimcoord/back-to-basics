@@ -4,6 +4,19 @@
 [ext_resource type="Texture2D" uid="uid://bs0e31pue1db5" path="res://minigames/mix_it/assets/Mangkuk-Adonan(2).png" id="2_3rxc4"]
 [ext_resource type="PackedScene" uid="uid://owtpnhtxtt22" path="res://minigames/mix_it/cursor/stirring-spoon-ladle/ladle_cursor.tscn" id="2_4ylps"]
 [ext_resource type="Texture2D" uid="uid://dckki67bec2vv" path="res://assets/sprites/bg 3-678c.png" id="2_l8hcb"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_nw6ao"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="5_n0cf8"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_xcclp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_nw6ao")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="MixIt" type="Node2D" unique_id=96740527]
 script = ExtResource("1_n2y3l")
@@ -15,11 +28,33 @@ texture = ExtResource("2_l8hcb")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1428093003]
 texture_filter = 1
-offset_left = 2.0
-offset_top = 65.0
-offset_right = 1153.7693
-offset_bottom = 716.0
+offset_left = 348.0
+offset_top = 165.0
+offset_right = 1200.0
+offset_bottom = 650.0
 texture = ExtResource("2_3rxc4")
+
+[node name="DarkOverlay" type="ColorRect" parent="." unique_id=1690013042]
+visible = false
+offset_left = -7.0
+offset_top = -8.0
+offset_right = 1162.0
+offset_bottom = 653.0
+color = Color(0, 0, 0, 0.58431375)
+
+[node name="Character" type="AnimatedSprite2D" parent="." unique_id=1223975848]
+texture_filter = 1
+position = Vector2(213, 343)
+scale = Vector2(3.055572, 2.9492817)
+sprite_frames = SubResource("SpriteFrames_xcclp")
+flip_h = true
+
+[node name="Theo" type="Sprite2D" parent="." unique_id=284285154]
+visible = false
+texture_filter = 1
+position = Vector2(4656.9834, 1668.0232)
+scale = Vector2(9.723926, 9.976898)
+texture = ExtResource("5_n0cf8")
 
 [node name="LadleCursor" parent="." unique_id=1121960873 instance=ExtResource("2_4ylps")]
 

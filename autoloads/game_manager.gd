@@ -27,6 +27,17 @@ const STATION_ORDER: Array[String] = ["chop_it", "heat_it", "mix_it", "time_it"]
 # Stasiun yang sudah diselesaikan pemain (persist antar-scene).
 var completed_stations: Array[String] = []
 
+# Minigame yang tutorial/panduannya sudah pernah dilihat (jangan diulang).
+var seen_tutorials: Array[String] = []
+
+func has_seen_tutorial(minigame_id: String) -> bool:
+	return seen_tutorials.has(minigame_id)
+
+func mark_tutorial_seen(minigame_id: String) -> void:
+	if not seen_tutorials.has(minigame_id):
+		seen_tutorials.append(minigame_id)
+
+
 func is_station_completed(station_id: String) -> bool:
 	return completed_stations.has(station_id)
 

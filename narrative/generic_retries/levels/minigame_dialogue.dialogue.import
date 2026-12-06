@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bi4g0ahpd60fw"
+path="res://.godot/imported/minigame_dialogue.dialogue-9f299e53e25b816edddf3a61509b1ddb.tres"
+
+[deps]
+
+source_file="res://narrative/generic_retries/levels/minigame_dialogue.dialogue"
+dest_files=["res://.godot/imported/minigame_dialogue.dialogue-9f299e53e25b816edddf3a61509b1ddb.tres"]
+
+[params]
+
+defaults=true

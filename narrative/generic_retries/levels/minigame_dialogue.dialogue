@@ -1,0 +1,62 @@
+# ============================================================================
+# MINIGAME DIALOGUE — dialog di dalam minigame (dipakai BaseMinigame.say)
+# ----------------------------------------------------------------------------
+# Konvensi:
+#   - Baris "Theo: ..."      -> karakter Theo yang bicara (pembuka/penutup).
+#   - Baris tanpa nama       -> narator/pemandu (game yang menjelaskan).
+# Referensi cue dipakai di kode minigame.
+# ============================================================================
+
+
+# ----------------------------------------------------------------- CHOP IT
+
+~ chop_intro_theo
+Theo: Oke, Bianca. Tenang saja, kita mulai dari yang paling dasar.
+Theo: Kelihatannya kau sudah lupa banyak hal... tapi menurutku, tanganmu masih ingat caranya.
+Theo: Ayo kita lihat seberapa jauh kemampuannya sekarang.
+=> END
+
+
+~ chop_guide_board
+Ada talenan dan sebatang daun bawang di hadapanmu. Tugasmu memotong enam kali.
+Setiap potongan hanya dinilai dari satu hal: ketepatan waktumu.
+=> END
+
+
+~ chop_guide_rhythm
+Perhatikan empat titik di bagian atas layar. Mereka menyala bergantian mengikuti irama.
+Saat sebuah titik menyala, itulah momen untuk memotong—tekan [SPASI].
+Semakin tepat dengan nyala titik, semakin bagus potonganmu.
+=> END
+
+
+~ chop_practice_success
+Bagus. Tepat pada iramanya—persis seperti yang kuharapkan.
+Tubuhmu masih mengingat ritmenya, meski kepalamu sudah lupa.
+=> END
+
+
+~ chop_practice_reminder
+Belum tepat. Tunggu titik beat menyala, baru tekan [SPASI].
+=> END
+
+
+~ chop_start_announce
+Sekarang kau siap. Kita mulai memotong sungguhan—ingat, jaga ritmenya.
+=> END
+
+
+# --- Gangguan (Wasteful). Theo baru menyadari kebiasaan lama belum hilang. ---
+
+~ wasteful_theo_notice
+Theo: Eh... tunggu. Ada yang aneh.
+Theo: Kau baru saja hampir membuang potongan yang masih bagus—padahal bentuknya tidak sempurna. Itu kebiasaan lamamu, Bi.
+Theo: Kupikir semua itu ikut terlupakan... ternyata tidak. Hati-hati, ia akan terus kembali.
+=> END
+
+
+~ wasteful_narrator_mechanic
+Saat kebiasaan itu muncul, sebuah meter mulai terisi.
+Tekan [SPASI] tepat di beat untuk menahannya. Setiap ketukan yang tepat menekan meternya turun.
+Jika meter penuh, kau menyerah pada kebiasaan itu.
+=> END

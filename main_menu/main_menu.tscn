@@ -56,6 +56,13 @@ size_flags_vertical = 4
 texture = ExtResource("2_icle4")
 expand_mode = 1
 
+[node name="ColorRect" type="ColorRect" parent="." unique_id=754343188]
+offset_left = -3.0
+offset_top = -10.0
+offset_right = 1166.0
+offset_bottom = 651.0
+color = Color(0, 0, 0, 0.58431375)
+
 [node name="Button" type="Control" parent="." unique_id=1486649792]
 layout_mode = 3
 anchors_preset = 0
@@ -113,17 +120,17 @@ region_enabled = true
 region_rect = Rect2(150.88916, 213.71326, 2007.916, 3198.9668)
 
 [node name="Label-Back" type="Sprite2D" parent="Title" unique_id=630844964]
-position = Vector2(575.375, 135.3125)
+position = Vector2(575.375, 128.3125)
 scale = Vector2(0.42240512, 0.43233946)
 texture = ExtResource("7_lvww8")
 
 [node name="Label-To" type="Sprite2D" parent="Title" unique_id=663988724]
-position = Vector2(865.5313, 133.10938)
+position = Vector2(865.5314, 126.109375)
 scale = Vector2(0.36620513, 0.42880353)
 texture = ExtResource("8_24l0l")
 
 [node name="Label-Basic" type="Sprite2D" parent="Title" unique_id=1066400807]
-position = Vector2(606.6875, 275.65625)
+position = Vector2(606.6875, 285.65625)
 scale = Vector2(0.41180137, 0.45470184)
 texture = ExtResource("9_ci3bv")
 

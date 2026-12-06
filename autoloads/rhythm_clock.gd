@@ -3,13 +3,17 @@ extends Node
 signal beat(beat_index: int)
 signal bar(bar_index: int)
 
-@export var bpm: float = 100.0
+@export var bpm: float = 72.0
 @export var beats_per_bar: int = 4
 
 var beat_index: int = 0
 
 var _time_since_beat: float = 0.0
 
+
+func _ready() -> void:
+	# Ketukan tetap berjalan walau game di-pause (dipakai saat latihan/guide).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _process(delta: float) -> void:
 	var spb := seconds_per_beat()

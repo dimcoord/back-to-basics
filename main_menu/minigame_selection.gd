@@ -7,6 +7,9 @@ extends Node2D
 
 @export var transition_duration: float = 1.2
 
+## Durasi fade-in saat scene dapur baru dibuka (dari hitam).
+@export var entry_fade_duration: float = 3.0
+
 const STATION_ZOOM := {
 	"chop_it": Vector2(2.5, 2.5),
 	"mix_it": Vector2(2.5, 2.5),
@@ -96,6 +99,9 @@ func _ensure_instruction() -> Label:
 # ==========================================
 
 func _ready() -> void:
+	$BGM.volume_db = 0.0
+	$BGM.play()
+		
 	_setup_transition_effect()
 
 	if chop_it_scene == null:
@@ -128,8 +134,8 @@ func _ready() -> void:
 		_ensure_highlight(_stations[station_id] as Area2D)
 	_hide_all_highlights()
 
-	# Mulai panduan: sorot stasiun berikutnya & jelaskan lewat dialog Theo.
-	_update_guidance()
+	# Fade-in dari hitam, lalu mulai panduan setelah layar terang.
+	_play_entry_fade()
 
 
 # ==========================================
@@ -586,7 +592,8 @@ func _setup_transition_effect() -> void:
 
 	dark_overlay = ColorRect.new()
 	dark_overlay.name = "DarkOverlay"
-	dark_overlay.color = Color(0, 0, 0, 0)
+	# Mulai dari hitam penuh agar scene memudar masuk.
+	dark_overlay.color = Color(0, 0, 0, 1)
 	dark_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	dark_overlay.set_anchors_and_offsets_preset(
@@ -594,3 +601,22 @@ func _setup_transition_effect() -> void:
 	)
 
 	transition_layer.add_child(dark_overlay)
+
+
+## Fade-in saat scene baru masuk, lalu tampilkan panduan.
+func _play_entry_fade() -> void:
+	is_transitioning = true
+	var tween := create_tween()
+	tween.tween_property(
+		dark_overlay,
+		"color:a",
+		0.0,
+		entry_fade_duration
+	).set_trans(
+		Tween.TRANS_SINE
+	).set_ease(
+		Tween.EASE_IN_OUT
+	)
+	await tween.finished
+	is_transitioning = false
+	_update_guidance()

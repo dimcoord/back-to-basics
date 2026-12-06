@@ -9,6 +9,9 @@ const HABIT_HIT_REDUCTION: float = 22.0
 const HABIT_PERFECT_REDUCTION: float = 32.0
 const HABIT_MISCLICK_PENALTY: float = 6.0
 
+## Path dialog bersama untuk semua minigame.
+const DIALOGUE_PATH := "res://narrative/generic_retries/levels/minigame_dialogue.dialogue"
+
 @export var dialogue_resource: DialogueResource
 @export var balloon_scene: PackedScene
 
@@ -26,6 +29,7 @@ var hud: MinigameHUD
 var _habit_gauge: float = 0.0
 var _habit_timer: Timer
 var _round_finished: bool = false
+var _balloon: CanvasLayer
 
 func _ready() -> void:
 	_habit_timer = Timer.new()
@@ -36,14 +40,82 @@ func _ready() -> void:
 	hud = MinigameHUD.new()
 	add_child(hud)
 
+# ------------------------------------------------------------ dialogue helpers
+
+## Tampilkan dialog (cue) sambil mem-pause gameplay, tunggu sampai selesai.
+## with_character = true bila cue ini milik karakter (Theo), supaya turunan
+## bisa menampilkan portrait + overlay gelap. Untuk narator/sistem, false.
+func say(cue: String, with_character: bool = false) -> void:
+	if cue.is_empty():
+		return
+	if not is_inside_tree():
+		return
+	var resource := load(DIALOGUE_PATH) as DialogueResource
+	if resource == null:
+		push_warning("BaseMinigame: dialogue tidak ditemukan di '%s'." % DIALOGUE_PATH)
+		return
+
+	_balloon = DialogueManager.show_dialogue_balloon(resource, cue) as CanvasLayer
+	if _balloon == null:
+		return
+	# Balloon harus tetap jalan walau tree di-pause.
+	_balloon.process_mode = Node.PROCESS_MODE_ALWAYS
+	var tree := get_tree()
+	if tree == null:
+		return
+
+	if with_character:
+		dialogue_character_begin()
+
+	# Jaga state pause sebelumnya: dialog selalu mem-pause, lalu dikembalikan.
+	var was_paused: bool = tree.paused
+	tree.paused = true
+	await _balloon.tree_exited
+	_balloon = null
+	if is_instance_valid(tree):
+		tree.paused = was_paused
+
+	if with_character:
+		dialogue_character_end()
+
+## Hook: dipanggil saat dialog karakter (Theo) mulai / selesai.
+func dialogue_character_begin() -> void:
+	pass
+
+func dialogue_character_end() -> void:
+	pass
+
+## Tampilkan dialog lalu jalankan countdown 3-2-1 sebelum lanjut.
+func say_then_countdown(cue: String, from_value: int = 3) -> void:
+	await say(cue)
+	await run_countdown(from_value)
+
+func run_countdown(from_value: int = 3) -> void:
+	if hud:
+		await hud.play_countdown(from_value)
+
+## Jeda singkat (tetap berjalan walau tree di-pause).
+func wait(seconds: float) -> void:
+	if not is_inside_tree():
+		return
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.create_timer(seconds, true).timeout
+
 func start_minigame() -> void:
+	prepare_minigame()
 	is_running = true
+	_schedule_next_habit()
+
+## Siapkan HUD & skor tanpa mulai berjalan / menjadwalkan habit.
+## Dipakai minigame yang punya alur tutorial sebelum gameplay benar-benar mulai.
+func prepare_minigame() -> void:
 	_round_finished = false
 	fundamental_score = 100.0
 	hud.setup(fundamental_name, habit_name)
 	hud.set_score(fundamental_score)
 	EventBus.minigame_started.emit(minigame_id)
-	_schedule_next_habit()
 
 # ------------------------------------------------------------ scoring
 
@@ -168,6 +240,6 @@ func finish_minigame() -> void:
 		GameManager.mark_station_completed(minigame_id)
 	if hud:
 		hud.set_score(fundamental_score)
-		hud.show_result(fundamental_score, grade)
+		hud.show_result(fundamental_score, grade, true)
 	EventBus.minigame_completed.emit(minigame_id, fundamental_score, grade)
 	minigame_finished.emit(fundamental_score >= 50.0)

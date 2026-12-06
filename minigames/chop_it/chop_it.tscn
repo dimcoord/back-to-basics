@@ -7,7 +7,9 @@
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_ua1mg"]
 [ext_resource type="Texture2D" uid="uid://by02wons27g1f" path="res://minigames/chop_it/assets/Knife(POV).png" id="5_gyv8a"]
 [ext_resource type="PackedScene" uid="uid://bt3670ncd1irr" path="res://minigames/chop_it/rhythm.tscn" id="6_nrfsn"]
-[ext_resource type="AudioStream" uid="uid://ro6du0u5h86q" path="res://assets/audio/apalah.wav" id="7_ouuar"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="7_nrfsn"]
+[ext_resource type="AudioStream" uid="uid://cbcsxdyf2sddd" path="res://assets/audio/bgm/track_1/track_1.wav" id="8_ua1mg"]
+[ext_resource type="AudioStream" uid="uid://bhyn3ej6opjb1" path="res://assets/audio/bgm/metronome_123.wav" id="9_gyv8a"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3ol5w"]
 atlas = ExtResource("3_ouuar")
@@ -95,6 +97,7 @@ animations = [{
 script = ExtResource("1_geiao")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1057623281]
+texture_filter = 1
 position = Vector2(577.25006, 322)
 scale = Vector2(4.0473685, 3.8023255)
 texture = ExtResource("2_ua1mg")
@@ -112,6 +115,20 @@ scale = Vector2(4.315385, 4.3153844)
 sprite_frames = SubResource("SpriteFrames_v2tx7")
 animation = &"leek"
 
+[node name="Knife" type="Sprite2D" parent="." unique_id=1761582861]
+texture_filter = 1
+position = Vector2(956.6251, 447.25)
+scale = Vector2(10.069231, 10.069231)
+texture = ExtResource("5_gyv8a")
+
+[node name="DarkOverlay" type="ColorRect" parent="." unique_id=2068635808]
+visible = false
+offset_left = -3.000061
+offset_top = -10.0000305
+offset_right = 1166.0
+offset_bottom = 651.0
+color = Color(0, 0, 0, 0.58431375)
+
 [node name="Character" type="AnimatedSprite2D" parent="." unique_id=794064215]
 texture_filter = 1
 position = Vector2(205.39182, 359.85495)
@@ -119,11 +136,12 @@ scale = Vector2(3.070458, 2.9509995)
 sprite_frames = SubResource("SpriteFrames_548rt")
 flip_h = true
 
-[node name="Knife" type="Sprite2D" parent="." unique_id=1761582861]
+[node name="Theo" type="Sprite2D" parent="." unique_id=563583915]
+visible = false
 texture_filter = 1
-position = Vector2(956.6251, 447.25)
-scale = Vector2(10.069231, 10.069231)
-texture = ExtResource("5_gyv8a")
+position = Vector2(1012.00006, 354)
+scale = Vector2(2.4108906, 2.6238937)
+texture = ExtResource("7_nrfsn")
 
 [node name="Rhythm" parent="." unique_id=246791719 instance=ExtResource("6_nrfsn")]
 offset = Vector2(-100, -100)
@@ -139,5 +157,7 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1610274207]
-stream = ExtResource("7_ouuar")
-autoplay = true
+stream = ExtResource("8_ua1mg")
+
+[node name="Metronome" type="AudioStreamPlayer" parent="." unique_id=1344898722]
+stream = ExtResource("9_gyv8a")
