@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" uid="uid://depp4fn4aohx2" path="res://minigames/heat_it/assets/Wok(sedang)-Sheet.png" id="8_ui0lq"]
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="9_2k1l3"]
 [ext_resource type="PackedScene" uid="uid://dex5c20ou5odd" path="res://minigames/impatience.tscn" id="10_ui0lq"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="11_ngp8w"]
+[ext_resource type="AudioStream" uid="uid://cbcsxdyf2sddd" path="res://assets/audio/bgm/track_1/track_1.wav" id="13_ibbh0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aa85j"]
 atlas = ExtResource("2_w0tda")
@@ -241,10 +243,10 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ImpatienceMeter" type="ProgressBar" parent="." unique_id=1537846068]
-offset_left = 44.0
-offset_top = 169.0
-offset_right = 244.0
-offset_bottom = 196.0
+offset_left = 791.0
+offset_top = 34.0
+offset_right = 1111.0
+offset_bottom = 86.0
 
 [node name="ImpatienceTimer" type="Timer" parent="ImpatienceMeter" unique_id=569135781]
 wait_time = 15.0
@@ -272,12 +274,27 @@ offset_bottom = 658.92004
 rotation = 3.1415927
 max_value = 3.0
 
+[node name="DarkOverlay" type="ColorRect" parent="." unique_id=2120119449]
+visible = false
+offset_left = -7.0
+offset_top = -8.0
+offset_right = 1162.0
+offset_bottom = 653.0
+color = Color(0, 0, 0, 0.58431375)
+
 [node name="Character" type="AnimatedSprite2D" parent="." unique_id=565759011]
 texture_filter = 1
-position = Vector2(161, 419.99997)
-scale = Vector2(2.258621, 2.2464955)
+position = Vector2(204, 350)
+scale = Vector2(2.9581892, 2.87605)
 sprite_frames = SubResource("SpriteFrames_6fpk7")
 flip_h = true
+
+[node name="Theo" type="Sprite2D" parent="." unique_id=1014499714]
+visible = false
+texture_filter = 1
+position = Vector2(1028, 358.00003)
+scale = Vector2(2.5000002, 2.6707845)
+texture = ExtResource("11_ngp8w")
 
 [node name="Impatience" parent="." unique_id=246791719 instance=ExtResource("10_ui0lq")]
 offset = Vector2(-300, -200)
@@ -298,5 +315,8 @@ offset_right = 583.0
 offset_bottom = 219.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 137
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=515364080]
+stream = ExtResource("13_ibbh0")
 
 [connection signal="timeout" from="ImpatienceMeter/ImpatienceTimer" to="." method="_on_impatience_timer_timeout"]

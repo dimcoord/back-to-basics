@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cuhgawla31drp" path="res://minigames/time_it/time_it.gd" id="1_xctx5"]
 [ext_resource type="Texture2D" uid="uid://0osvsxumqwc0" path="res://minigames/time_it/assets/Wok(POV).png" id="2_2v4ql"]
 [ext_resource type="Texture2D" uid="uid://dckki67bec2vv" path="res://assets/sprites/bg 3-678c.png" id="2_iyn15"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="3_craim"]
 [ext_resource type="Texture2D" uid="uid://b1lbmnx1hg2ec" path="res://minigames/time_it/assets/WokMinyak(POV).png" id="3_jmr87"]
 [ext_resource type="Texture2D" uid="uid://cntk5bbjeio0y" path="res://minigames/time_it/assets/Adonan(Gosong).png" id="4_6wbbw"]
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_r5cg6"]
@@ -10,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://c34kwcjgn3ti7" path="res://minigames/time_it/assets/Adonan(SetengahMatang).png" id="5_iyn15"]
 [ext_resource type="Texture2D" uid="uid://drxm71w3gtsa2" path="res://minigames/time_it/assets/Adonan(Mentah).png" id="6_craim"]
 [ext_resource type="Texture2D" uid="uid://bxsn0knc6gs8a" path="res://minigames/time_it/assets/Adonan(Matang).png" id="7_ybukm"]
+[ext_resource type="AudioStream" uid="uid://lih5s66panww" path="res://assets/audio/bgm/track_2/track_2.wav" id="12_ybukm"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_548rt"]
 animations = [{
@@ -96,9 +98,10 @@ offset_right = 40.0
 offset_bottom = 23.0
 
 [node name="ImpatienceMeter" type="ProgressBar" parent="." unique_id=1229564577]
-offset_top = 106.0
-offset_right = 390.0
-offset_bottom = 175.0
+offset_left = 725.0
+offset_top = 35.0
+offset_right = 1115.0
+offset_bottom = 104.0
 
 [node name="ImpatienceTimer" type="Timer" parent="ImpatienceMeter" unique_id=842897599]
 
@@ -116,9 +119,25 @@ scale = Vector2(7.085018, 7.505769)
 sprite_frames = SubResource("SpriteFrames_xctx5")
 animation = &"raw"
 
+[node name="DarkOverlay" type="ColorRect" parent="." unique_id=82411506]
+visible = false
+offset_left = -7.0
+offset_top = -8.0
+offset_right = 1162.0
+offset_bottom = 653.0
+color = Color(0, 0, 0, 0.58431375)
+
+[node name="Theo" type="Sprite2D" parent="." unique_id=389070619]
+visible = false
+texture_filter = 1
+position = Vector2(1016, 348)
+scale = Vector2(2.384354, 2.6235561)
+texture = ExtResource("3_craim")
+
 [node name="Character" type="AnimatedSprite2D" parent="." unique_id=1982879317]
-position = Vector2(175, 414)
-scale = Vector2(2.362069, 2.35176)
+texture_filter = 1
+position = Vector2(218.99998, 353.99997)
+scale = Vector2(2.939655, 2.818737)
 sprite_frames = SubResource("SpriteFrames_v2tx7")
 flip_h = true
 
@@ -132,3 +151,6 @@ transform = Transform2D(2.04, 0, 0, 2.04, 0, 0)
 [node name="TimerLabel" type="Label" parent="." unique_id=803866601]
 offset_right = 40.0
 offset_bottom = 23.0
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=936421970]
+stream = ExtResource("12_ybukm")

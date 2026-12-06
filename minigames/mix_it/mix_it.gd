@@ -59,17 +59,34 @@ func _ready() -> void:
 
 	_build_overlay()
 	_build_decoy_timer()
-	start_minigame()
 
-func start_minigame() -> void:
-	super.start_minigame()
-	# Impulsiveness dimunculkan lewat bumbu liar, bukan jadwal habit generik.
-	_habit_timer.stop()
+	var bgm := get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer
+	if bgm and bgm.stream:
+		AudioHelper.enable_loop(bgm)
+		bgm.volume_db = 0.0
+		bgm.play()
+
+	intro_cue = "mix_intro_theo"
+	guide_cues = ["mix_guide_circle", "mix_guide_temptation"]
+	success_cues = ["mix_success"]
+	start_announce_cue = "mix_start"
+	habit_notice_cue = "mix_habit_notice"
+	habit_mechanic_cue = "mix_habit_mechanic"
+	practice_action = &"chop"
+
+	run_intro_flow()
+
+func begin_play() -> void:
+	if _round_finished:
+		return
+	is_running = true
 	ladle_cursor.set_hover_cursor()
-	hud.show_bark("Aduk mengikuti lingkaran & beat. Abaikan bumbu liar!")
+	# Impulsiveness dimunculkan lewat bumbu liar, bukan gauge habit generik.
+	_habit_timer.stop()
+	_schedule_decoy()
 
 func _process(delta: float) -> void:
-	if not is_running or _round_finished:
+	if not is_running or _round_finished or is_habit_active:
 		return
 	_update_tracing(delta)
 	_update_overlay()
@@ -102,16 +119,47 @@ func _update_overlay() -> void:
 	_overlay.progress = clampf(_total_advanced / (TARGET_ROTATIONS * TAU), 0.0, 1.0)
 	_overlay.queue_redraw()
 
+# ---------------------------------------------------------------- decoy habit
+
 func _schedule_decoy() -> void:
 	if _round_finished:
 		return
-	_decoy_timer.start(randf_range(2.0, 4.0))
+	_decoy_timer.start(randf_range(3.5, 5.5))
 
-func _on_decoy_timer_timeout() -> void:
-	if not is_running or _round_finished:
+func _on_decoy_timer_timeout_habit() -> void:
+	if not is_running or _round_finished or is_habit_active:
 		return
+	# Habit Impulsiveness: Theo & narator menjelaskan, lalu tombol liar muncul.
+	trigger_old_habit()
+
+## Habit mix_it: dialog Theo + narator + countdown, lalu tombol liar muncul.
+## (Tidak memakai gauge otomatis; ini model berbasis "jangan klik".)
+func trigger_old_habit() -> void:
+	if is_habit_active or _round_finished:
+		return
+	is_habit_active = true
+
+	if not habit_notice_cue.is_empty():
+		await say(habit_notice_cue, true)
+		await wait(0.4)
+	if not habit_mechanic_cue.is_empty():
+		await say(habit_mechanic_cue)
+
+	await run_countdown(3)
+
 	_spawn_decoy()
-	_schedule_decoy()
+	on_habit_started()
+
+	# Beri waktu pemain untuk bertahan; bila tidak diklik, habit berhasil dilawan.
+	await wait(5.0)
+	if is_habit_active and _decoy_button != null:
+		# Masih ada tombol liar & tidak diklik -> berhasil menahan.
+		is_habit_active = false
+		_clear_decoy()
+		EventBus.habit_resisted.emit(habit_name)
+		hud.show_bark("Berhasil menahan godaan!")
+		add_score(8.0)
+		on_habit_resisted()
 
 func _spawn_decoy() -> void:
 	if _decoy_button != null:
@@ -126,13 +174,14 @@ func _spawn_decoy() -> void:
 	)
 	_decoy_button.pressed.connect(_on_decoy_pressed)
 	_decoy_layer.add_child(_decoy_button)
-	EventBus.habit_triggered.emit(habit_name, 1.0)
 
 func _on_decoy_pressed() -> void:
-	# Impulsiveness: menuruti godaan menambah bumbu liar.
 	add_score(-DECOY_PENALTY)
 	hud.show_bark("Menambah bumbu tanpa rencana — impulsif!")
 	_clear_decoy()
+	# Menuruti godaan = kebiasaan menang.
+	if is_habit_active:
+		_fail_habit()
 
 func _clear_decoy() -> void:
 	if _decoy_button != null:
@@ -155,10 +204,31 @@ func _build_decoy_timer() -> void:
 	add_child(_decoy_layer)
 	_decoy_timer = Timer.new()
 	_decoy_timer.one_shot = true
-	_decoy_timer.timeout.connect(_on_decoy_timer_timeout)
+	_decoy_timer.timeout.connect(_on_decoy_timer_timeout_habit)
 	add_child(_decoy_timer)
 
+# ---------------------------------------------------------------- habit hooks
+
+func on_habit_tease_begin() -> void:
+	_set_visible("Character", false)
+
+func on_habit_tease_end() -> void:
+	# Habit aktif: spawn tombol liar.
+	_spawn_decoy()
+
+func on_habit_started() -> void:
+	hud.show_bark("Impulsiveness: 'Tambah bumbu lagi!' Abaikan tombol liar itu.")
+
+func on_habit_resisted() -> void:
+	_clear_decoy()
+	_schedule_decoy()
+
+func on_habit_failed() -> void:
+	_clear_decoy()
+	_schedule_decoy()
+
 func finish_minigame() -> void:
+	_clear_decoy()
 	ladle_cursor.reset_cursor()
 	super.finish_minigame()
 

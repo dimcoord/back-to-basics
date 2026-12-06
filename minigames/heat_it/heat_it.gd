@@ -46,11 +46,29 @@ func _ready() -> void:
 		temp_label.text = "0%"
 
 	time_left = round_time
-	start_minigame()
 
-func start_minigame() -> void:
-	super.start_minigame()
-	hud.show_bark("Tekan [SPASI] TEPAT di beat untuk memompa panas ke zona hijau.")
+	var bgm := get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer
+	if bgm and bgm.stream:
+		AudioHelper.enable_loop(bgm)
+		bgm.volume_db = 0.0
+		bgm.play()
+
+	intro_cue = "heat_intro_theo"
+	guide_cues = ["heat_guide_stove", "heat_guide_zone"]
+	success_cues = ["heat_success"]
+	start_announce_cue = "heat_start"
+	habit_notice_cue = "heat_habit_notice"
+	habit_mechanic_cue = "heat_habit_mechanic"
+	practice_action = &"pump"
+
+	run_intro_flow()
+
+func begin_play() -> void:
+	if _round_finished:
+		return
+	time_left = round_time
+	is_running = true
+	_schedule_next_habit()
 
 func _process(delta: float) -> void:
 	if not is_running or _round_finished:
@@ -85,19 +103,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pump()
 
 func _pump() -> void:
-	var in_zone := heat_level >= TARGET_LOW and heat_level <= TARGET_HIGH
 	var on_beat := RhythmClock.is_on_beat(0.12)
-
 	heat_level = minf(heat_level + PUMP_HEAT, OVERHEAT)
 	if on_beat:
 		add_score(ON_BEAT_BONUS)
-	elif in_zone:
-		# Di zona aman tapi meleset dari beat: tetap jalan, tanpa bonus.
-		pass
 	else:
 		add_score(-OFFBEAT_HEAT_PENALTY)
 		hud.show_bark("Pompa meleset dari beat — api jadi kacau.")
-
 	_update_temp_visual()
 
 func _update_temp_visual() -> void:
@@ -143,8 +155,41 @@ func _finish_heat_round() -> void:
 		hud.show_bark("Suhu sempurna! Kesabaran terbayar.")
 	finish_minigame()
 
+# ---------------------------------------------------------------- habit
+
+var _stove_shake_tween: Tween
+var _stove_base_pos: Vector2 = Vector2.ZERO
+var _stove_shaking: bool = false
+
+func on_habit_tease_begin() -> void:
+	_set_visible("Character", false)
+	_stove_shake(true)
+
+func on_habit_tease_end() -> void:
+	_stove_shake(false)
+
 func on_habit_started() -> void:
 	hud.show_bark("Impatience menggoda: 'Buang ritme, pompa brutal saja!' Tahan di beat.")
 
 func on_habit_failed() -> void:
+	_stove_shake(false)
 	add_score(-10.0, false)
+
+func _stove_shake(active: bool) -> void:
+	if stove == null:
+		return
+	if active:
+		if _stove_shaking:
+			return
+		_stove_shaking = true
+		_stove_base_pos = stove.position
+		_stove_shake_tween = create_tween().set_loops()
+		_stove_shake_tween.tween_property(stove, "position", _stove_base_pos + Vector2(4, 0), 0.04)
+		_stove_shake_tween.tween_property(stove, "position", _stove_base_pos + Vector2(-4, 1), 0.04)
+	else:
+		if not _stove_shaking:
+			return
+		_stove_shaking = false
+		if _stove_shake_tween and _stove_shake_tween.is_valid():
+			_stove_shake_tween.kill()
+		stove.position = _stove_base_pos

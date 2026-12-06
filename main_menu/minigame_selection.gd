@@ -99,6 +99,7 @@ func _ensure_instruction() -> Label:
 # ==========================================
 
 func _ready() -> void:
+	AudioHelper.enable_loop($BGM)
 	$BGM.volume_db = 0.0
 	$BGM.play()
 		
@@ -133,6 +134,9 @@ func _ready() -> void:
 	for station_id in _stations.keys():
 		_ensure_highlight(_stations[station_id] as Area2D)
 	_hide_all_highlights()
+
+	# Jangan tampilkan portrait apa pun saat scene baru masuk.
+	_hide_selection_portraits()
 
 	# Fade-in dari hitam, lalu mulai panduan setelah layar terang.
 	_play_entry_fade()
@@ -247,6 +251,20 @@ func _stop_blink() -> void:
 	_blink_target = null
 
 
+## Portait Theo/Bianca disembunyikan total saat masuk scene.
+func _hide_selection_portraits() -> void:
+	var theo := get_node_or_null("Theo")
+	var dark := get_node_or_null("DarkOverlay")
+	var bianca := get_node_or_null("Bianca")
+	if theo and theo is CanvasItem:
+		theo.visible = false
+	if dark and dark is CanvasItem:
+		dark.visible = false
+	if bianca and bianca is CanvasItem:
+		bianca.visible = false
+
+
+## Tampilkan Theo dengan slide-in dari kanan, lalu dialog.
 func _show_dialogue(cue: String) -> void:
 	if cue.is_empty():
 		return
@@ -254,7 +272,49 @@ func _show_dialogue(cue: String) -> void:
 	if resource == null:
 		push_warning("MinigameSelection: guide dialogue tidak ditemukan di '%s'." % guide_dialogue_path)
 		return
+
+	var dark := get_node_or_null("DarkOverlay")
+	var theo := get_node_or_null("Theo") as Node2D
+	if dark and dark is CanvasItem:
+		dark.visible = true
+	if theo:
+		_slide_theo_in(theo)
+
 	_balloon = DialogueManager.show_dialogue_balloon(resource, cue) as CanvasLayer
+	if _balloon == null:
+		_hide_selection_portraits()
+		return
+	_balloon.process_mode = Node.PROCESS_MODE_ALWAYS
+	await _balloon.tree_exited
+	_balloon = null
+
+	var t := get_node_or_null("Theo") as Node2D
+	if t:
+		await _slide_theo_out(t)
+	_hide_selection_portraits()
+
+
+func _slide_theo_in(theo: Node2D) -> void:
+	if not theo.has_meta("base_pos"):
+		theo.set_meta("base_pos", theo.position)
+	var base: Vector2 = theo.get_meta("base_pos")
+	var width := get_viewport_rect().size.x
+	theo.visible = true
+	theo.position = base + Vector2(width * 0.6, 0)
+	var tw := create_tween()
+	tw.tween_property(theo, "position", base, 0.5)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _slide_theo_out(theo: Node2D) -> void:
+	if not theo.has_meta("base_pos"):
+		return
+	var base: Vector2 = theo.get_meta("base_pos")
+	var width := get_viewport_rect().size.x
+	var tw := create_tween()
+	tw.tween_property(theo, "position", base + Vector2(width * 0.6, 0), 0.3)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await tw.finished
 
 
 # ==========================================

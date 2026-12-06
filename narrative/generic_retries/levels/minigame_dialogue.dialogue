@@ -4,11 +4,13 @@
 # Konvensi:
 #   - Baris "Theo: ..."      -> karakter Theo yang bicara (pembuka/penutup).
 #   - Baris tanpa nama       -> narator/pemandu (game yang menjelaskan).
-# Referensi cue dipakai di kode minigame.
+#
+# Cue per minigame (prefix): chop_*, heat_*, mix_*, time_*
+# Cue bersama: practice_reminder, <prefix>_habit_mechanic dst.
 # ============================================================================
 
 
-# ----------------------------------------------------------------- CHOP IT
+# ============================================================== CHOP IT (Cut)
 
 ~ chop_intro_theo
 Theo: Oke, Bianca. Tenang saja, kita mulai dari yang paling dasar.
@@ -30,33 +32,160 @@ Semakin tepat dengan nyala titik, semakin bagus potonganmu.
 => END
 
 
-~ chop_practice_success
+~ chop_success
 Bagus. Tepat pada iramanya—persis seperti yang kuharapkan.
 Tubuhmu masih mengingat ritmenya, meski kepalamu sudah lupa.
 => END
 
 
-~ chop_practice_reminder
-Belum tepat. Tunggu titik beat menyala, baru tekan [SPASI].
-=> END
-
-
-~ chop_start_announce
+~ chop_start
 Sekarang kau siap. Kita mulai memotong sungguhan—ingat, jaga ritmenya.
 => END
 
 
-# --- Gangguan (Wasteful). Theo baru menyadari kebiasaan lama belum hilang. ---
-
-~ wasteful_theo_notice
+~ chop_habit_notice
 Theo: Eh... tunggu. Ada yang aneh.
 Theo: Kau baru saja hampir membuang potongan yang masih bagus—padahal bentuknya tidak sempurna. Itu kebiasaan lamamu, Bi.
 Theo: Kupikir semua itu ikut terlupakan... ternyata tidak. Hati-hati, ia akan terus kembali.
 => END
 
 
-~ wasteful_narrator_mechanic
-Saat kebiasaan itu muncul, sebuah meter mulai terisi.
+~ chop_habit_mechanic
+Saat kebiasaan itu muncul, sebuah meter mulai terisi. Perhatikan pisaumu bergetar—itu tandanya.
 Tekan [SPASI] tepat di beat untuk menahannya. Setiap ketukan yang tepat menekan meternya turun.
 Jika meter penuh, kau menyerah pada kebiasaan itu.
+=> END
+
+
+# ============================================================== HEAT IT
+
+~ heat_intro_theo
+Theo: Berikutnya, api. Dapurku tidak mengenal api besar yang membabi buta—itu kebiasaan lamamu.
+Theo: Panas itu perlu dibangun perlahan, mengikuti irama.
+Theo: Tunjukkan padaku kau bisa bersabar menunggu.
+=> END
+
+
+~ heat_guide_stove
+Kompor di hadapanmu punya satu tombol: pompa panas dengan [SPASI].
+Setiap tekanan menaikkan suhu—tapi lakukan tepat di beat, atau apinya jadi kacau.
+=> END
+
+
+~ heat_guide_zone
+Jaga suhu di zona hijau di tengah. Terlalu dingin, bahan tak matang; terlalu panas, kau kepanasan.
+Sabar, dan perhatikan iramanya.
+=> END
+
+
+~ heat_success
+Api kecil yang sabar. Kau mulai mengerti.
+=> END
+
+
+~ heat_start
+Kita mulai. Jaga apinya tetap di zona hijau.
+=> END
+
+
+~ heat_habit_notice
+Theo: Hm? Kau memutar pompanya lebih keras dari iramanya.
+Theo: Itu kebiasaan lama—mau segalanya cepat. Kupikir sudah hilang, ternyata masih tersisa.
+=> END
+
+
+~ heat_habit_mechanic
+Kebiasaan tak sabar akan mengisi meter. Tekan [SPASI] tepat di beat untuk menenangkan tanganmu.
+Jika meter penuh, api dan hasil masakanmu kacau.
+=> END
+
+
+# ============================================================== MIX IT
+
+~ mix_intro_theo
+Theo: Sekarang kau mengaduk adonan. Ini bukan soal kuat, tapi konsisten.
+Theo: Ikuti lingkaran dan iramanya. Jangan tergoda menambah ini-itu hanya karena gatal tangan.
+=> END
+
+
+~ mix_guide_circle
+Gerakkan mouse mengitari mangkuk mengikuti penanda yang berputar di lingkarannya.
+Jaga gerakmu halus dan tepat pada lingkaran—ikon biru menunjukkan posisimu.
+=> END
+
+
+~ mix_guide_temptation
+Saat mengaduk, bumbu liar kadang muncul di layar. Jangan diklik—itu dorongan impulsif.
+Abaikan godaan itu.
+=> END
+
+
+~ mix_success
+Bagus. Tangan yang tenang menghasilkan adonan yang rata.
+=> END
+
+
+~ mix_start
+Kita mulai mengaduk. Ikuti lingkarannya.
+=> END
+
+
+~ mix_habit_notice
+Theo: Lihat—tanganmu sudah gatal ingin menambah bumbu.
+Theo: Itu impulsifitas lama, Bi. Bertahanlah, jangan sentuh apa pun di luar lingkaran.
+=> END
+
+
+~ mix_habit_mechanic
+Godaan menambah bumbu akan muncul sebagai tombol liar. Jangan diklik.
+Klik tombol itu akan menurunkan skormu.
+=> END
+
+
+# ============================================================== TIME IT
+
+~ time_intro_theo
+Theo: Terakhir, dan paling menentukan: waktu. Ini soal tahu kapan harus berhenti.
+Theo: Gorengan yang tepat itu bukan yang cepat, tapi yang pas. Tunjukkan kau sabar.
+=> END
+
+
+~ time_guide_stage
+Adonan akan berubah: mentah, setengah matang, matang, lalu gosong—mengikuti bar irama.
+Tunggu sampai benar-benar matang. Teks di layar menunjukkan tahapnya.
+=> END
+
+
+~ time_guide_lift
+Saat matang, tekan [SPASI] tepat di beat untuk mengangkat.
+Terlalu cepat, mentah. Terlalu lambat, gosong.
+=> END
+
+
+~ time_success
+Tepat di momennya. Itu insting yang kau latih, bukan kebiasaan lama.
+=> END
+
+
+~ time_start
+Kita mulai menggoreng. Sabar menunggu momennya.
+=> END
+
+
+~ time_habit_notice
+Theo: Kau hampir mengangkatnya terlalu cepat.
+Theo: Itu kebiasaan lama—tidak sabar mengecek. Kupikir sudah hilang bersamamu.
+=> END
+
+
+~ time_habit_mechanic
+Saat tergoda mengangkat cepat, meter kebiasaan terisi. Tekan [SPASI] tepat di beat untuk menahan diri.
+Jika meter penuh, kau ceroboh—dan gorenganmu hancur.
+=> END
+
+
+# ============================================================== BERSAMA
+
+~ practice_reminder
+Belum tepat. Tunggu titik beat menyala, baru tekan [SPASI].
 => END

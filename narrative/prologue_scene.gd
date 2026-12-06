@@ -47,6 +47,7 @@ func _ready() -> void:
 	_park_portraits_offscreen()
 
 	if is_instance_valid(bgm):
+		AudioHelper.enable_loop(bgm)
 		bgm.volume_db = 0.0
 		bgm.play()
 

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dckki67bec2vv" path="res://assets/sprites/bg 3-678c.png" id="2_l8hcb"]
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_nw6ao"]
 [ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="5_n0cf8"]
+[ext_resource type="AudioStream" uid="uid://dth0mm1t8dt1h" path="res://assets/audio/bgm/track_4/track_4.wav" id="7_n0cf8"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_xcclp"]
 animations = [{
@@ -72,3 +73,6 @@ offset_bottom = 40.0
 [node name="PrepTable" type="Area2D" parent="." unique_id=444180520]
 
 [node name="MinigameContainer" type="Node2D" parent="." unique_id=977169846]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=714369349]
+stream = ExtResource("7_n0cf8")

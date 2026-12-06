@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://mty8e77qneai" path="res://minigames/heat_it/heat_it.tscn" id="4_ugc4q"]
 [ext_resource type="Texture2D" uid="uid://bssblfdb5kkkq" path="res://assets/sprites/Mangkuk-Adonan.png" id="5_2mb8d"]
 [ext_resource type="AudioStream" uid="uid://bmvrjncop8em6" path="res://assets/audio/bgm/Main.wav" id="6_gd1jy"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="7_0s63u"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="8_ugc4q"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cao1e"]
 size = Vector2(151, 94)
@@ -16,6 +18,17 @@ size = Vector2(139, 96)
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_2mb8d"]
 radius = 42.0
 height = 84.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_51mip"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_0s63u")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="MinigameSelection" type="Node2D" unique_id=418925244]
 script = ExtResource("1_gd1jy")
@@ -66,6 +79,27 @@ texture = ExtResource("5_2mb8d")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MixStation" unique_id=1149231477]
 position = Vector2(909, 375)
 shape = SubResource("CapsuleShape2D_2mb8d")
+
+[node name="DarkOverlay" type="ColorRect" parent="." unique_id=244789551]
+visible = false
+offset_left = -7.0
+offset_top = -8.0
+offset_right = 1162.0
+offset_bottom = 653.0
+color = Color(0, 0, 0, 0.58431375)
+
+[node name="Bianca" type="AnimatedSprite2D" parent="." unique_id=1928570119]
+texture_filter = 1
+position = Vector2(191.8125, 351.23367)
+scale = Vector2(2.825, 2.8403206)
+sprite_frames = SubResource("SpriteFrames_51mip")
+flip_h = true
+
+[node name="Theo" type="Sprite2D" parent="." unique_id=1341154780]
+texture_filter = 1
+position = Vector2(1032.8125, 354.23367)
+scale = Vector2(2.4108906, 2.6238937)
+texture = ExtResource("8_ugc4q")
 
 [node name="BGM" type="AudioStreamPlayer" parent="." unique_id=520157644]
 stream = ExtResource("6_gd1jy")

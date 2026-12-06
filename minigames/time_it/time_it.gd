@@ -11,6 +11,7 @@ const STAGE_BURNT: int = 3
 @onready var auto_fail_timer: Timer = $Timer
 
 var _stage_index: int = 0
+var _habit_triggered_this_round: bool = false
 
 func _ready() -> void:
 	super._ready()
@@ -31,23 +32,40 @@ func _ready() -> void:
 		pan.play()
 
 	_apply_stage()
-	start_minigame()
 
-func start_minigame() -> void:
-	super.start_minigame()
+	var bgm := get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer
+	if bgm and bgm.stream:
+		AudioHelper.enable_loop(bgm)
+		bgm.volume_db = 0.0
+		bgm.play()
+
+	intro_cue = "time_intro_theo"
+	guide_cues = ["time_guide_stage", "time_guide_lift"]
+	success_cues = ["time_success"]
+	start_announce_cue = "time_start"
+	habit_notice_cue = "time_habit_notice"
+	habit_mechanic_cue = "time_habit_mechanic"
+	practice_action = &"lift"
+
+	run_intro_flow()
+
+func begin_play() -> void:
+	if _round_finished:
+		return
+	is_running = true
 	# Carelessness dipicu oleh progres doneness, bukan timer habit acak.
 	_habit_timer.stop()
 	if not RhythmClock.bar.is_connected(_on_bar):
 		RhythmClock.bar.connect(_on_bar)
-	hud.show_bark("Tunggu sampai MATANG, lalu tekan [SPASI] TEPAT di beat.")
 
 func _on_bar(_bar_index: int) -> void:
-	if not is_running or _round_finished:
+	# Jangan maju saat dialog/pause, saat habit aktif, atau sebelum mulai.
+	if not is_running or _round_finished or is_habit_active:
 		return
 	_stage_index = mini(_stage_index + 1, STAGE_BURNT)
 	_apply_stage()
-	if _stage_index == STAGE_WELL_DONE:
-		# Godaan Carelessness muncul saat adonan baru matang.
+	if _stage_index == STAGE_WELL_DONE and not _habit_triggered_this_round:
+		_habit_triggered_this_round = true
 		trigger_old_habit()
 	if _stage_index == STAGE_BURNT:
 		auto_fail_timer.start(RhythmClock.seconds_per_beat() * RhythmClock.beats_per_bar)
@@ -105,8 +123,43 @@ func _on_auto_fail_timeout() -> void:
 	if not _round_finished:
 		_judge_lift()
 
+# ---------------------------------------------------------------- habit
+
+var _pan_shake_tween: Tween
+var _pan_base_pos: Vector2 = Vector2.ZERO
+var _pan_shaking: bool = false
+
+func on_habit_tease_begin() -> void:
+	_set_visible("Character", false)
+	_pan_shake(true)
+
+func on_habit_tease_end() -> void:
+	_pan_shake(false)
+
 func on_habit_started() -> void:
 	hud.show_bark("Carelessness: 'Sudah matang kok, angkat saja!' Tap di beat untuk menahan diri.")
+
+func on_habit_failed() -> void:
+	_pan_shake(false)
+
+func _pan_shake(active: bool) -> void:
+	if pan == null:
+		return
+	if active:
+		if _pan_shaking:
+			return
+		_pan_shaking = true
+		_pan_base_pos = pan.position
+		_pan_shake_tween = create_tween().set_loops()
+		_pan_shake_tween.tween_property(pan, "position", _pan_base_pos + Vector2(3, -2), 0.04)
+		_pan_shake_tween.tween_property(pan, "position", _pan_base_pos + Vector2(-3, 2), 0.04)
+	else:
+		if not _pan_shaking:
+			return
+		_pan_shaking = false
+		if _pan_shake_tween and _pan_shake_tween.is_valid():
+			_pan_shake_tween.kill()
+		pan.position = _pan_base_pos
 
 func _exit_tree() -> void:
 	if RhythmClock.bar.is_connected(_on_bar):

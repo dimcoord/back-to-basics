@@ -26,6 +26,7 @@ func _ready() -> void:
 	dark_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	# Mulai musik Main Menu.
+	AudioHelper.enable_loop(bgm)
 	bgm.volume_db = 0.0
 	bgm.play()
 

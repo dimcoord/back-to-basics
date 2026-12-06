@@ -9,6 +9,11 @@ const HABIT_HIT_REDUCTION: float = 22.0
 const HABIT_PERFECT_REDUCTION: float = 32.0
 const HABIT_MISCLICK_PENALTY: float = 6.0
 
+## Jumlah ketukan berhasil saat latihan sebelum gameplay sungguhan mulai.
+const PRACTICE_REQUIRED_HITS: int = 4
+## Jendela toleransi "tepat di beat" saat latihan.
+const PRACTICE_BEAT_WINDOW: float = 0.1
+
 ## Path dialog bersama untuk semua minigame.
 const DIALOGUE_PATH := "res://narrative/generic_retries/levels/minigame_dialogue.dialogue"
 
@@ -21,6 +26,28 @@ const DIALOGUE_PATH := "res://narrative/generic_retries/levels/minigame_dialogue
 @export var habit_bark: String = ""
 @export var habit_trigger_interval: Vector2 = Vector2(6.0, 9.0)
 
+# ---------------------------------------------------------------- cue dialog
+# Diisi di _ready tiap minigame (default kosong = lewati tahap terkait).
+
+## Cue pembuka dari Theo (dianggap dialog karakter).
+var intro_cue: String = ""
+## Cue panduan dari sistem. Ditampilkan berurutan.
+var guide_cues: Array[String] = []
+## Cue apresiasi setelah latihan berhasil (sistem).
+var success_cues: Array[String] = []
+## Cue "kita mulai" sebelum countdown (sistem).
+var start_announce_cue: String = ""
+## Cue pengingat bila latihan sering gagal (sistem, cue bersama).
+var practice_reminder_cue: String = "practice_reminder"
+## Cue Theo menyadari kebiasaan lama muncul.
+var habit_notice_cue: String = ""
+## Cue narator menjelaskan mekanik melawan kebiasaan.
+var habit_mechanic_cue: String = ""
+
+## Teks prompt latihan & tombol aksinya.
+var practice_instruction: String = "Tekan [SPASI] tepat saat TITIK BEAT menyala."
+var practice_action: StringName = &"chop"
+
 var fundamental_score: float = 100.0
 var is_running: bool = false
 var is_habit_active: bool = false
@@ -30,6 +57,10 @@ var _habit_gauge: float = 0.0
 var _habit_timer: Timer
 var _round_finished: bool = false
 var _balloon: CanvasLayer
+
+var _char_base_pos: Vector2
+var _char_base_scale: Vector2
+var _char_cached: bool = false
 
 func _ready() -> void:
 	_habit_timer = Timer.new()
@@ -43,8 +74,8 @@ func _ready() -> void:
 # ------------------------------------------------------------ dialogue helpers
 
 ## Tampilkan dialog (cue) sambil mem-pause gameplay, tunggu sampai selesai.
-## with_character = true bila cue ini milik karakter (Theo), supaya turunan
-## bisa menampilkan portrait + overlay gelap. Untuk narator/sistem, false.
+## with_character = true bila cue ini milik karakter (Theo), supaya portrait +
+## overlay gelap muncul. Untuk narator/sistem, false.
 func say(cue: String, with_character: bool = false) -> void:
 	if cue.is_empty():
 		return
@@ -58,7 +89,6 @@ func say(cue: String, with_character: bool = false) -> void:
 	_balloon = DialogueManager.show_dialogue_balloon(resource, cue) as CanvasLayer
 	if _balloon == null:
 		return
-	# Balloon harus tetap jalan walau tree di-pause.
 	_balloon.process_mode = Node.PROCESS_MODE_ALWAYS
 	var tree := get_tree()
 	if tree == null:
@@ -78,21 +108,15 @@ func say(cue: String, with_character: bool = false) -> void:
 	if with_character:
 		dialogue_character_end()
 
-## Hook: dipanggil saat dialog karakter (Theo) mulai / selesai.
+## Hook karakter: default menampilkan Theo + DarkOverlay, menyembunyikan Character.
 func dialogue_character_begin() -> void:
-	pass
+	_set_visible("Theo", true)
+	_set_visible("DarkOverlay", true)
+	_set_visible("Character", false)
 
 func dialogue_character_end() -> void:
-	pass
-
-## Tampilkan dialog lalu jalankan countdown 3-2-1 sebelum lanjut.
-func say_then_countdown(cue: String, from_value: int = 3) -> void:
-	await say(cue)
-	await run_countdown(from_value)
-
-func run_countdown(from_value: int = 3) -> void:
-	if hud:
-		await hud.play_countdown(from_value)
+	_set_visible("Theo", false)
+	_set_visible("DarkOverlay", false)
 
 ## Jeda singkat (tetap berjalan walau tree di-pause).
 func wait(seconds: float) -> void:
@@ -103,21 +127,183 @@ func wait(seconds: float) -> void:
 		return
 	await tree.create_timer(seconds, true).timeout
 
+func run_countdown(from_value: int = 3) -> void:
+	if hud:
+		await hud.play_countdown(from_value)
+
+# ------------------------------------------------------------ node helpers
+
+func _set_visible(node_name: String, value: bool) -> void:
+	var node := get_node_or_null(node_name)
+	if node and node is CanvasItem:
+		node.visible = value
+
+func _cache_character() -> void:
+	var c := get_node_or_null("Character") as Node2D
+	if c == null:
+		return
+	_char_base_pos = c.position
+	_char_base_scale = c.scale
+	_char_cached = true
+
+func show_character_immediate() -> void:
+	var c := get_node_or_null("Character") as Node2D
+	if c == null:
+		return
+	if _char_cached:
+		c.position = _char_base_pos
+		c.scale = _char_base_scale
+	c.visible = true
+
+func slide_character_in() -> void:
+	var c := get_node_or_null("Character") as Node2D
+	if c == null:
+		return
+	if _char_cached:
+		c.position = _char_base_pos
+		c.scale = _char_base_scale
+	c.visible = true
+	if not is_inside_tree():
+		return
+	var width := get_viewport_rect().size.x
+	var base := c.position
+	c.position = base + Vector2(-width * 0.6, 0)
+	var tw := create_tween()
+	tw.tween_property(c, "position", base, 0.6)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+# ------------------------------------------------------------ intro flow
+
+## Alur pembuka standar: Theo -> guide -> latihan -> apresiasi -> countdown.
+## Turunan memanggil ini di _ready, setelah mengisi cue dialog.
+func run_intro_flow() -> void:
+	prepare_minigame()
+	_habit_timer.stop()
+	_cache_character()
+
+	if GameManager.has_seen_tutorial(minigame_id):
+		show_character_immediate()
+		await run_countdown(3)
+		begin_play()
+		return
+
+	# 1) Theo membuka.
+	if not intro_cue.is_empty():
+		await say(intro_cue, true)
+
+	# 2) Bianca (Character) masuk begitu Theo selesai.
+	slide_character_in()
+	await wait(0.6)
+
+	# 3) Panduan sistem.
+	for cue in guide_cues:
+		if cue.is_empty():
+			continue
+		await say(cue)
+		await wait(0.3)
+
+	# 4) Latihan beat.
+	await practice_until_hits()
+
+	# 5) Apresiasi + pengumuman mulai.
+	for cue in success_cues:
+		if cue.is_empty():
+			continue
+		await say(cue)
+		await wait(0.3)
+	if not start_announce_cue.is_empty():
+		await say(start_announce_cue)
+		await wait(0.3)
+
+	GameManager.mark_tutorial_seen(minigame_id)
+	await run_countdown(3)
+	begin_play()
+
+## Mulai gameplay sungguhan. Turunan boleh override (mis. mix_it).
+func begin_play() -> void:
+	if _round_finished:
+		return
+	is_running = true
+	_schedule_next_habit()
+
+# ------------------------------------------------------------ practice
+
+func practice_until_hits() -> void:
+	var hits := 0
+	var misses := 0
+	_update_practice_prompt(hits)
+
+	var tree := get_tree()
+	if tree:
+		tree.paused = true
+
+	while hits < PRACTICE_REQUIRED_HITS:
+		if not is_inside_tree():
+			break
+		var pressed := await _practice_beat_cycle()
+		if pressed:
+			hits += 1
+			misses = 0
+			if hud:
+				hud.show_bark("Bagus! %d/%d" % [hits, PRACTICE_REQUIRED_HITS])
+		else:
+			misses += 1
+			if hud:
+				hud.show_bark("Meleset—ikuti nyala titik beat. (%d/%d)" % [hits, PRACTICE_REQUIRED_HITS])
+			if misses >= 4:
+				misses = 0
+				await say(practice_reminder_cue)
+				_update_practice_prompt(hits)
+
+	if tree:
+		tree.paused = false
+	if hud:
+		hud.hide_practice_prompt()
+
+func _update_practice_prompt(hits: int) -> void:
+	if hud:
+		hud.show_practice_prompt("%s (%d/%d)" % [practice_instruction, hits, PRACTICE_REQUIRED_HITS])
+
+## Tunggu satu siklus beat; kembalikan true bila tombol ditekan tepat di beat.
+func _practice_beat_cycle() -> bool:
+	var guard := 0.0
+	while not RhythmClock.is_on_beat(PRACTICE_BEAT_WINDOW) and guard < 5.0:
+		if not is_inside_tree():
+			return false
+		await get_tree().process_frame
+		guard += get_process_delta_time()
+
+	var window := 0.0
+	var pressed := false
+	while window < 0.35:
+		if not is_inside_tree():
+			return false
+		await get_tree().process_frame
+		window += get_process_delta_time()
+		if Input.is_action_just_pressed(practice_action):
+			pressed = true
+			break
+
+	while RhythmClock.is_on_beat(PRACTICE_BEAT_WINDOW):
+		if not is_inside_tree():
+			return false
+		await get_tree().process_frame
+	return pressed
+
+# ------------------------------------------------------------ setup / scoring
+
 func start_minigame() -> void:
 	prepare_minigame()
 	is_running = true
 	_schedule_next_habit()
 
 ## Siapkan HUD & skor tanpa mulai berjalan / menjadwalkan habit.
-## Dipakai minigame yang punya alur tutorial sebelum gameplay benar-benar mulai.
 func prepare_minigame() -> void:
 	_round_finished = false
 	fundamental_score = 100.0
 	hud.setup(fundamental_name, habit_name)
 	hud.set_score(fundamental_score)
 	EventBus.minigame_started.emit(minigame_id)
-
-# ------------------------------------------------------------ scoring
 
 func add_score(amount: float, show_popup: bool = true) -> void:
 	fundamental_score = clampf(fundamental_score + amount, 0.0, 100.0)
@@ -137,13 +323,28 @@ func _on_habit_timer_timeout() -> void:
 	if is_running and not is_habit_active and not _round_finished:
 		trigger_old_habit()
 
+## Alur kebiasaan standar: Tease -> Theo sadar -> narator -> countdown -> gauge.
 func trigger_old_habit() -> void:
-	if is_habit_active:
+	if is_habit_active or _round_finished:
 		return
 	is_habit_active = true
+
+	on_habit_tease_begin()
+
+	if not habit_notice_cue.is_empty():
+		await say(habit_notice_cue, true)
+		await wait(0.4)
+	if not habit_mechanic_cue.is_empty():
+		await say(habit_mechanic_cue)
+
+	await run_countdown(3)
+
+	on_habit_tease_end()
+
 	_habit_gauge = HABIT_START_METER
-	hud.show_habit(habit_name, habit_bark)
-	hud.set_habit_meter(_habit_gauge)
+	if hud:
+		hud.show_habit(habit_name, habit_bark)
+		hud.set_habit_meter(_habit_gauge)
 	EventBus.habit_triggered.emit(habit_name, 1.0)
 	if not RhythmClock.beat.is_connected(_on_habit_beat):
 		RhythmClock.beat.connect(_on_habit_beat)
@@ -166,44 +367,54 @@ func _resist_habit_press() -> void:
 	if RhythmClock.is_on_beat(0.12):
 		var perfect := RhythmClock.is_on_beat(0.06)
 		_habit_gauge -= HABIT_PERFECT_REDUCTION if perfect else HABIT_HIT_REDUCTION
-		hud.flash_habit_hit("SEMPRONA" if perfect else "BAGUS")
+		if hud:
+			hud.flash_habit_hit("SEMPRONA" if perfect else "BAGUS")
 		_push_habit_gauge()
 		if _habit_gauge <= 0.0:
 			resolve_old_habit()
 	else:
 		_habit_gauge += HABIT_MISCLICK_PENALTY
-		hud.flash_habit_fail()
+		if hud:
+			hud.flash_habit_fail()
 		_push_habit_gauge()
 
 func _push_habit_gauge() -> void:
-	hud.set_habit_meter(_habit_gauge)
+	if hud:
+		hud.set_habit_meter(_habit_gauge)
 	if _habit_gauge >= 100.0:
 		_fail_habit()
 
 func _fail_habit() -> void:
-	# Habit menang: gagal melawan, dapat penalti dan distraksi berhenti.
 	is_habit_active = false
 	if RhythmClock.beat.is_connected(_on_habit_beat):
 		RhythmClock.beat.disconnect(_on_habit_beat)
-	hud.hide_habit()
-	hud.show_bark("Terkalah oleh %s..." % habit_name)
+	if hud:
+		hud.hide_habit()
+		hud.show_bark("Terkalah oleh %s..." % habit_name)
 	add_score(-12.0)
 	on_habit_failed()
 	_schedule_next_habit()
 
 func resolve_old_habit() -> void:
-	# Berhasil melawan habit.
 	is_habit_active = false
 	if RhythmClock.beat.is_connected(_on_habit_beat):
 		RhythmClock.beat.disconnect(_on_habit_beat)
-	hud.hide_habit()
+	if hud:
+		hud.hide_habit()
 	EventBus.habit_resisted.emit(habit_name)
-	hud.show_bark("Berhasil melawan %s!" % habit_name)
+	if hud:
+		hud.show_bark("Berhasil melawan %s!" % habit_name)
 	add_score(8.0)
 	on_habit_resisted()
 	_schedule_next_habit()
 
 # Hook untuk minigame turunan
+func on_habit_tease_begin() -> void:
+	pass
+
+func on_habit_tease_end() -> void:
+	pass
+
 func on_habit_started() -> void:
 	pass
 
@@ -234,8 +445,6 @@ func finish_minigame() -> void:
 	elif fundamental_score >= 50: grade = "B"
 
 	GameManager.complete_fundamental(fundamental_name.to_lower(), fundamental_score)
-	# Tandai stasiun selesai bila pemain lulus (skor >= 50 / grade B ke atas),
-	# agar urutan di dapur maju ke stasiun berikutnya.
 	if fundamental_score >= 50.0 and minigame_id != "base":
 		GameManager.mark_station_completed(minigame_id)
 	if hud:
