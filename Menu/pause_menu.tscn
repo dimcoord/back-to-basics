@@ -1,0 +1,119 @@
+[gd_scene format=3 uid="uid://ctgbe0qkspuke"]
+
+[ext_resource type="FontFile" uid="uid://csmbxujwlcspk" path="res://assets/Fonts/Fusion Pixel 10px Monospaced/fusion-pixel-10px-monospaced-ja.otf" id="1_7o4d0"]
+[ext_resource type="Script" uid="uid://efx3djpogb85" path="res://Menu/pause_menu.gd" id="1_qxtyl"]
+[ext_resource type="Texture2D" uid="uid://vjjwlantlvm7" path="res://assets/sprites/Button/Button.png" id="2_tv8f1"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dehqv"]
+texture = ExtResource("2_tv8f1")
+region_rect = Rect2(30.501213, 21.040054, 52.23098, 22.356445)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_j2cck"]
+texture = ExtResource("2_tv8f1")
+region_rect = Rect2(30.501, 21.04, 52.231, 22.356)
+modulate_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2on0c"]
+texture = ExtResource("2_tv8f1")
+region_rect = Rect2(30.501, 21.04, 52.351, 22.356)
+modulate_color = Color(0.73333335, 0.73333335, 0.73333335, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_28aqb"]
+texture = ExtResource("2_tv8f1")
+region_rect = Rect2(30.501, 21.04, 52.231, 22.356)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xcmcy"]
+texture = ExtResource("2_tv8f1")
+region_rect = Rect2(30.501, 21.04, 52.231, 22.35)
+modulate_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_avgy8"]
+texture = ExtResource("2_tv8f1")
+region_rect = Rect2(30.501, 21.04, 52.231, 22.356)
+modulate_color = Color(0.73333335, 0.73333335, 0.73333335, 1)
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=967780085]
+process_mode = 3
+script = ExtResource("1_qxtyl")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=619308897]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 2.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.105882354, 0.105882354, 0.105882354, 0.99607843)
+
+[node name="Label2" type="Label" parent="ColorRect" unique_id=529510126]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_right = 150.0
+offset_bottom = 100.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("1_7o4d0")
+theme_override_font_sizes/font_size = 100
+text = "PAUSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Main" type="Control" parent="ColorRect" unique_id=204879101]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -127.0
+offset_bottom = -72.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Resume" type="Button" parent="ColorRect/Main" unique_id=2126963004]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -281.5
+offset_top = -97.0
+offset_right = 62.5
+offset_bottom = -49.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2, 2)
+theme_override_colors/font_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
+theme_override_fonts/font = ExtResource("1_7o4d0")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxTexture_dehqv")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_j2cck")
+theme_override_styles/hover = SubResource("StyleBoxTexture_2on0c")
+text = "CONTINUE"
+
+[node name="MainMenu" type="Button" parent="ColorRect/Main" unique_id=996099597]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -281.5
+offset_top = -234.0
+offset_right = 62.5
+offset_bottom = -186.0
+grow_horizontal = 2
+grow_vertical = 0
+scale = Vector2(2, 2)
+theme_override_colors/font_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
+theme_override_fonts/font = ExtResource("1_7o4d0")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxTexture_28aqb")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_xcmcy")
+theme_override_styles/hover = SubResource("StyleBoxTexture_avgy8")
+text = "MENU"
+
+[connection signal="pressed" from="ColorRect/Main/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="ColorRect/Main/MainMenu" to="." method="_on_main_menu_pressed"]
