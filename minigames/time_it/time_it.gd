@@ -33,11 +33,9 @@ func _ready() -> void:
 
 	_apply_stage()
 
-	var bgm := get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer
-	if bgm and bgm.stream:
-		AudioHelper.enable_loop(bgm)
-		bgm.volume_db = 0.0
-		bgm.play()
+	if beatmap_path.is_empty():
+		beatmap_path = "res://assets/audio/bgm/track_2/track_2.beatmap.json"
+	sync_rhythm_to_bgm(get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer)
 
 	intro_cue = "time_intro_theo"
 	guide_cues = ["time_guide_stage", "time_guide_lift"]

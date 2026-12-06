@@ -47,11 +47,11 @@ func _ready() -> void:
 
 	time_left = round_time
 
-	var bgm := get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer
-	if bgm and bgm.stream:
-		AudioHelper.enable_loop(bgm)
-		bgm.volume_db = 0.0
-		bgm.play()
+	if song_bpm <= 0.0:
+		song_bpm = 60.0
+	if beatmap_path.is_empty():
+		beatmap_path = "res://assets/audio/bgm/track_3/bossanova3_chord.beatmap.json"
+	sync_rhythm_to_bgm(get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer)
 
 	intro_cue = "heat_intro_theo"
 	guide_cues = ["heat_guide_stove", "heat_guide_zone"]

@@ -26,6 +26,21 @@ const DIALOGUE_PATH := "res://narrative/generic_retries/levels/minigame_dialogue
 @export var habit_bark: String = ""
 @export var habit_trigger_interval: Vector2 = Vector2(6.0, 9.0)
 
+# ---------------------------------------------------------------- rhythm sync
+# Chart beat per-kotak (JSON hasil tools/generate_beatmap.py). Bila diisi,
+# kotak menyala mengikuti daftar waktu ini (bebas jumlahnya, tidak harus 4).
+# Bila kosong, dipakai metronom song_bpm + beat_offset di bawah.
+@export_file("*.json") var beatmap_path: String = ""
+# BPM lagu BGM minigame ini. Biarkan 0 untuk memakai DEFAULT_SONG_BPM;
+# isi angka manual bila hasil analisis terasa kurang pas (mode metronom).
+@export var song_bpm: float = 0.0
+# Geser ketukan pertama (detik). Naikkan bila ketukan terasa telat,
+# turunkan bila terasa terlalu cepat. Bisa negatif.
+@export var beat_offset: float = 0.0
+
+## BPM cadangan bila song_bpm di Inspector dibiarkan 0.
+const DEFAULT_SONG_BPM: float = 80.0
+
 # ---------------------------------------------------------------- cue dialog
 # Diisi di _ready tiap minigame (default kosong = lewati tahap terkait).
 
@@ -70,6 +85,97 @@ func _ready() -> void:
 
 	hud = MinigameHUD.new()
 	add_child(hud)
+
+# ------------------------------------------------------------ rhythm helper
+
+## Putar BGM lalu sinkronkan kotak beat ke lagunya memakai song_bpm & beat_offset
+## yang bisa diatur dari Inspector. Bila offset belum diisi (0) namun lagu
+## punya intro, pengguna bisa menggeser beat_offset secara manual.
+func sync_rhythm_to_bgm(player: AudioStreamPlayer) -> void:
+	if player == null or player.stream == null:
+		return
+	AudioHelper.enable_loop(player)
+	player.volume_db = 0.0
+	player.play()
+
+	# Mode chart per-kotak bila beatmap tersedia.
+	var chart := _load_beatmap()
+	if not chart.is_empty():
+		var loop_len := player.stream.get_length()
+		RhythmClock.sync_to_bgm_chart(player, chart, loop_len)
+		# Jumlah kotak mengikuti banyaknya onset (dibatasi agar tak penuh layar).
+		if hud:
+			hud.set_dot_count(clampi(chart.size(), 4, 12))
+		return
+
+	# Fallback: metronom berbasis BPM.
+	RhythmClock.sync_to_bgm(player, effective_song_bpm(), beat_offset)
+
+## Muat daftar waktu onset dari beatmap JSON. Kosong bila tidak ada/gagal.
+func _load_beatmap() -> Array[float]:
+	var out: Array[float] = []
+	if beatmap_path.is_empty():
+		return out
+	var f := FileAccess.open(beatmap_path, FileAccess.READ)
+	if f == null:
+		push_warning("BaseMinigame: beatmap tidak bisa dibuka: %s" % beatmap_path)
+		return out
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("times"):
+		push_warning("BaseMinigame: format beatmap tidak valid: %s" % beatmap_path)
+		return out
+	for t in parsed["times"]:
+		out.append(float(t))
+	return out
+
+## BPM yang dipakai: song_bpm dari Inspector, atau DEFAULT_SONG_BPM bila 0.
+func effective_song_bpm() -> float:
+	return song_bpm if song_bpm > 0.0 else DEFAULT_SONG_BPM
+
+# ------------------------------------------------------------ live calibration
+
+## Saat playtest, gunakan tombol panah untuk menggeser offset/BPM agar pas.
+## Tekan F1 untuk menyalakan/mematikan mode kalibrasi (default aktif di debug).
+var _calibrating: bool = true
+
+func _input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not _calibrating:
+		return
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+
+	match event.keycode:
+		KEY_F1:
+			_calibrating = not _calibrating
+			print("[RhythmCal] mode=", _calibrating)
+		KEY_LEFT:
+			beat_offset -= 0.01
+			_apply_calibration()
+		KEY_RIGHT:
+			beat_offset += 0.01
+			_apply_calibration()
+		KEY_DOWN:
+			song_bpm = effective_song_bpm() - 0.5
+			_apply_calibration()
+		KEY_UP:
+			song_bpm = effective_song_bpm() + 0.5
+			_apply_calibration()
+		KEY_0:
+			song_bpm = 0.0
+			beat_offset = 0.0
+			_apply_calibration()
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+func _apply_calibration() -> void:
+	RhythmClock.bpm = effective_song_bpm()
+	RhythmClock.clear_sync()
+	var player := get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer
+	if player and player.playing:
+		RhythmClock.sync_to_bgm(player, effective_song_bpm(), beat_offset)
+	print("[RhythmCal] song_bpm=%.1f offset=%.2f" % [effective_song_bpm(), beat_offset])
 
 # ------------------------------------------------------------ dialogue helpers
 

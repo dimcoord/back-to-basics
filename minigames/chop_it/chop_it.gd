@@ -20,9 +20,8 @@ func _ready() -> void:
 	habit_name = "Wasteful"
 	habit_bark = "Buang saja yang tidak simetris... estetika itu segalanya!"
 
-	$AudioStreamPlayer.volume_db = 0.0
-	AudioHelper.enable_loop($AudioStreamPlayer)
-	$AudioStreamPlayer.play()
+	beatmap_path = "res://assets/audio/bgm/track_1/track_1.beatmap.json"
+	sync_rhythm_to_bgm($AudioStreamPlayer)
 
 	var legacy_rhythm := get_node_or_null("Rhythm")
 	if legacy_rhythm:

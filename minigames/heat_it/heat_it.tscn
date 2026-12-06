@@ -212,7 +212,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="HeatIt" type="Node2D" unique_id=1997922334]
+[node name="mi" type="Node2D" unique_id=1997922334]
 script = ExtResource("1_geckb")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1049063853]

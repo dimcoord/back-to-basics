@@ -60,11 +60,9 @@ func _ready() -> void:
 	_build_overlay()
 	_build_decoy_timer()
 
-	var bgm := get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer
-	if bgm and bgm.stream:
-		AudioHelper.enable_loop(bgm)
-		bgm.volume_db = 0.0
-		bgm.play()
+	if beatmap_path.is_empty():
+		beatmap_path = "res://assets/audio/bgm/track_4/track_4.beatmap.json"
+	sync_rhythm_to_bgm(get_node_or_null("AudioStreamPlayer") as AudioStreamPlayer)
 
 	intro_cue = "mix_intro_theo"
 	guide_cues = ["mix_guide_circle", "mix_guide_temptation"]

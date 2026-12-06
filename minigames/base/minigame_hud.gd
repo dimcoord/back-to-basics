@@ -11,6 +11,7 @@ var _score_bar: ProgressBar
 var _score_label: Label
 var _dots: Array[Panel] = []
 var _dot_index: int = 0
+var _dot_row: HBoxContainer
 
 var _habit_panel: PanelContainer
 var _habit_title: Label
@@ -92,13 +93,28 @@ func _build_beat_dots() -> void:
 	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(row)
+	_dot_row = row
 
-	for i in DOT_COUNT:
+	_rebuild_dots(DOT_COUNT)
+
+## Buat ulang kotak beat sebanyak count (mis. sesuai jumlah onset di chart).
+func set_dot_count(count: int) -> void:
+	_rebuild_dots(max(count, 1))
+
+func _rebuild_dots(count: int) -> void:
+	if _dot_row == null:
+		return
+	for d in _dots:
+		if is_instance_valid(d):
+			d.queue_free()
+	_dots.clear()
+	_dot_index = 0
+	for i in count:
 		var dot := Panel.new()
 		dot.custom_minimum_size = Vector2(16, 16)
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot.modulate = Color(1, 1, 1, 0.25)
-		row.add_child(dot)
+		_dot_row.add_child(dot)
 		_dots.append(dot)
 
 func _build_habit_panel() -> void:
