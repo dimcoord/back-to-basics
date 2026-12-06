@@ -13,11 +13,27 @@ size = Vector2(139, 96)
 
 [node name="MinigameSelection" type="Node2D" unique_id=418925244]
 script = ExtResource("1_gd1jy")
+transition_duration = null
 chop_it_scene = ExtResource("2_ys1tr")
 heat_it_scene = ExtResource("4_ugc4q")
 
+[node name="Background" type="TextureRect" parent="." unique_id=698658263]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = -3.0
+offset_right = 9.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("1_ldg12")
+expand_mode = 1
+
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1737872407]
-position = Vector2(575.25, 324.6875)
+position = Vector2(576.00006, 325)
 scale = Vector2(0.40333334, 0.3759448)
 texture = ExtResource("1_ldg12")
 

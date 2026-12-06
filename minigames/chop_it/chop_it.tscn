@@ -106,14 +106,16 @@ scale = Vector2(8.984783, 8.303846)
 texture = ExtResource("2_ccbag")
 
 [node name="Ingredients" type="AnimatedSprite2D" parent="." unique_id=855992660]
+texture_filter = 1
 position = Vector2(751.00006, 468.00003)
 scale = Vector2(4.315385, 4.3153844)
 sprite_frames = SubResource("SpriteFrames_v2tx7")
 animation = &"leek"
 
 [node name="Character" type="AnimatedSprite2D" parent="." unique_id=794064215]
-position = Vector2(191, 434)
-scale = Vector2(2.0611415, 2.0611413)
+texture_filter = 1
+position = Vector2(184, 392)
+scale = Vector2(2.7753983, 2.6448562)
 sprite_frames = SubResource("SpriteFrames_548rt")
 flip_h = true
 

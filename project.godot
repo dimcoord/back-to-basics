@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Back to Basics"
-run/main_scene="uid://6ca6npc3mk41"
+run/main_scene="res://main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
