@@ -148,8 +148,23 @@ func pause_bgm_and_beats() -> void:
 func resume_bgm_and_beats() -> void:
 	if _bgm_player and is_instance_valid(_bgm_player) and _bgm_player.stream_paused:
 		_bgm_player.stream_paused = false
+	# Posisi playback bisa basi setelah pause panjang; hitung ulang sinkron
+	# agar cursor chart tidak nyangkut (bug kotak berhenti berkedip).
+	_resync_clock_to_current_position()
 	if hud:
 		hud.set_beat_visuals_enabled(true)
+
+## Sinkronkan ulang RhythmClock ke posisi lagu saat ini tanpa restart musik.
+func _resync_clock_to_current_position() -> void:
+	if _bgm_player == null or not is_instance_valid(_bgm_player) or not _bgm_player.playing:
+		return
+	if not _chart_data.is_empty():
+		var loop_len := _bgm_player.stream.get_length()
+		RhythmClock.sync_to_bgm_chart(_bgm_player, _chart_data, loop_len)
+	else:
+		RhythmClock.sync_to_bgm(_bgm_player, effective_song_bpm(), beat_offset)
+	# Lompat cursor ke onset yang sesuai posisi playback saat ini.
+	RhythmClock.seek_to_current_position()
 
 func stop_bgm() -> void:
 	if _bgm_player and is_instance_valid(_bgm_player):

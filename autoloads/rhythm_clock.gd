@@ -61,6 +61,23 @@ func clear_sync() -> void:
 	_chart.clear()
 	_chart_mode = false
 
+## Set cursor chart ke onset yang sesuai posisi playback sekarang, tanpa
+## memancarkan beat untuk onset yang sudah lewat (mencegah kotak macet).
+func seek_to_current_position() -> void:
+	if not _chart_mode or _chart.is_empty():
+		return
+	var pos := _playback_position()
+	_chart_cursor = 0
+	while _chart_cursor < _chart.size() and _chart[_chart_cursor] <= pos:
+		_chart_cursor += 1
+	# Selaraskan indeks beat dengan jumlah onset yang sudah lewat (tanpa emit).
+	beat_index = _chart_cursor
+	_sync_last_pos = pos
+	if _chart_cursor > 0:
+		_time_since_beat = pos - _chart[_chart_cursor - 1]
+	else:
+		_time_since_beat = pos + 1e9
+
 func is_chart_mode() -> bool:
 	return _chart_mode
 
@@ -124,10 +141,17 @@ func _process_metronome() -> void:
 
 func _process_chart() -> void:
 	var pos := _playback_position()
+	var last_index := _chart.size() - 1
 
-	# Deteksi loop audio (posisi mundur tajam) -> mulai chart dari awal.
-	if _sync_last_pos >= 0.0 and pos + 0.5 < _sync_last_pos:
+	# Deteksi loop audio: posisi mundur (ambang kecil) ATAU cursor sudah di
+	# ujung tapi posisi kini di awal lagu. Reset cursor agar kotak jalan lagi.
+	var looped := _sync_last_pos >= 0.0 and pos + 0.01 < _sync_last_pos
+	if not looped and _chart_cursor >= _chart.size() and _chart.size() > 0 \
+			and pos <= _chart[last_index]:
+		looped = true
+	if looped:
 		_chart_cursor = 0
+		_sync_last_pos = -1.0
 	_sync_last_pos = pos
 
 	# Majukan cursor melewati semua onset yang sudah terlewati.
