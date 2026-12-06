@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://drxm71w3gtsa2" path="res://minigames/time_it/assets/Adonan(Mentah).png" id="6_craim"]
 [ext_resource type="Texture2D" uid="uid://bxsn0knc6gs8a" path="res://minigames/time_it/assets/Adonan(Matang).png" id="7_ybukm"]
 [ext_resource type="AudioStream" uid="uid://lih5s66panww" path="res://assets/audio/bgm/track_2/track_2.wav" id="12_ybukm"]
+[ext_resource type="AudioStream" uid="uid://bhyn3ej6opjb1" path="res://assets/audio/bgm/metronome_123.wav" id="14_metro_time"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_548rt"]
 animations = [{
@@ -154,3 +155,6 @@ offset_bottom = 23.0
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=936421970]
 stream = ExtResource("12_ybukm")
+
+[node name="Metronome" type="AudioStreamPlayer" parent="." unique_id=1300020002]
+stream = ExtResource("14_metro_time")

@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://dex5c20ou5odd" path="res://minigames/impatience.tscn" id="10_ui0lq"]
 [ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="11_ngp8w"]
 [ext_resource type="AudioStream" uid="uid://dlpbmtnw2gqq" path="res://assets/audio/bgm/track_3/bossanova3_chord.wav" id="13_ibbh0"]
+[ext_resource type="AudioStream" uid="uid://bhyn3ej6opjb1" path="res://assets/audio/bgm/metronome_123.wav" id="14_u2c7w"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aa85j"]
 atlas = ExtResource("2_w0tda")
@@ -318,5 +319,8 @@ theme_override_font_sizes/font_size = 137
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=515364080]
 stream = ExtResource("13_ibbh0")
+
+[node name="Metronome" type="AudioStreamPlayer" parent="." unique_id=869464167]
+stream = ExtResource("14_u2c7w")
 
 [connection signal="timeout" from="ImpatienceMeter/ImpatienceTimer" to="." method="_on_impatience_timer_timeout"]

@@ -77,6 +77,7 @@ func _ready() -> void:
 func begin_play() -> void:
 	if _round_finished:
 		return
+	start_bgm_and_beats()
 	is_running = true
 	ladle_cursor.set_hover_cursor()
 	# Impulsiveness dimunculkan lewat bumbu liar, bukan gauge habit generik.

@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_nw6ao"]
 [ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="5_n0cf8"]
 [ext_resource type="AudioStream" uid="uid://dth0mm1t8dt1h" path="res://assets/audio/bgm/track_4/track_4.wav" id="7_n0cf8"]
+[ext_resource type="AudioStream" uid="uid://bhyn3ej6opjb1" path="res://assets/audio/bgm/metronome_123.wav" id="8_metro_mix"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_xcclp"]
 animations = [{
@@ -76,3 +77,6 @@ offset_bottom = 40.0
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=714369349]
 stream = ExtResource("7_n0cf8")
+
+[node name="Metronome" type="AudioStreamPlayer" parent="." unique_id=1300020003]
+stream = ExtResource("8_metro_mix")

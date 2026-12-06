@@ -66,6 +66,7 @@ func _ready() -> void:
 func begin_play() -> void:
 	if _round_finished:
 		return
+	start_bgm_and_beats()
 	time_left = round_time
 	is_running = true
 	_schedule_next_habit()

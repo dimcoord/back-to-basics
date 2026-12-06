@@ -45,6 +45,7 @@ func _ready() -> void:
 func begin_play() -> void:
 	if _round_finished:
 		return
+	start_bgm_and_beats()
 	if knife:
 		knife.visible = true
 	is_running = true

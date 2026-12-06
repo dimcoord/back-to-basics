@@ -50,6 +50,7 @@ func _ready() -> void:
 func begin_play() -> void:
 	if _round_finished:
 		return
+	start_bgm_and_beats()
 	is_running = true
 	# Carelessness dipicu oleh progres doneness, bukan timer habit acak.
 	_habit_timer.stop()

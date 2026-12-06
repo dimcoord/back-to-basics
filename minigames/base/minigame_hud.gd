@@ -12,6 +12,8 @@ var _score_label: Label
 var _dots: Array[Panel] = []
 var _dot_index: int = 0
 var _dot_row: HBoxContainer
+## Bila false, kotak beat tidak berkedip (mis. sebelum gameplay dimulai).
+var _beat_visuals_enabled: bool = true
 
 var _habit_panel: PanelContainer
 var _habit_title: Label
@@ -100,6 +102,23 @@ func _build_beat_dots() -> void:
 ## Buat ulang kotak beat sebanyak count (mis. sesuai jumlah onset di chart).
 func set_dot_count(count: int) -> void:
 	_rebuild_dots(max(count, 1))
+
+## Nyalakan/matikan kedipan kotak beat.
+func set_beat_visuals_enabled(enabled: bool) -> void:
+	_beat_visuals_enabled = enabled
+	if not enabled:
+		_reset_dot_visuals()
+
+## Kembalikan semua kotak ke keadaan awal (redup) dan mulai dari kotak 1.
+func reset_beat_visuals() -> void:
+	_reset_dot_visuals()
+
+func _reset_dot_visuals() -> void:
+	for d in _dots:
+		if is_instance_valid(d):
+			d.modulate = Color(1, 1, 1, 0.25)
+			d.scale = Vector2.ONE
+	_dot_index = 0
 
 func _rebuild_dots(count: int) -> void:
 	if _dot_row == null:
@@ -265,6 +284,8 @@ func _build_fade() -> void:
 # ---------------------------------------------------------------- events
 
 func _on_beat(_beat_index: int) -> void:
+	if not _beat_visuals_enabled:
+		return
 	if _dots.is_empty():
 		return
 	var dot := _dots[_dot_index % _dots.size()]
@@ -354,7 +375,7 @@ func hide_practice_prompt() -> void:
 
 # ---------------------------------------------------------------- countdown
 
-func play_countdown(from_value: int = 3) -> void:
+func play_countdown(from_value: int = 3, step_seconds: float = 0.75) -> void:
 	if _countdown_label == null:
 		return
 	if get_tree() == null:
@@ -368,8 +389,9 @@ func play_countdown(from_value: int = 3) -> void:
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(_countdown_label, "scale", Vector2.ONE, 0.5)\
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(_countdown_label, "modulate:a", 0.15, 0.75)
-		await get_tree().create_timer(0.75).timeout
+		tw.tween_property(_countdown_label, "modulate:a", 0.15, step_seconds)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		await get_tree().create_timer(step_seconds).timeout
 
 	_countdown_label.text = "MULAI!"
 	_countdown_label.modulate.a = 1.0

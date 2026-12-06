@@ -65,7 +65,14 @@ func is_chart_mode() -> bool:
 	return _chart_mode
 
 func is_synced() -> bool:
-	return _sync_player != null and is_instance_valid(_sync_player) and _sync_player.playing
+	if _sync_player == null or not is_instance_valid(_sync_player):
+		return false
+	if not _sync_player.playing:
+		return false
+	# Saat musik di-pause (mis. dialog), jangan majukan beat.
+	if _sync_player.stream_paused:
+		return false
+	return true
 
 func chart_times() -> Array[float]:
 	return _chart
@@ -73,7 +80,10 @@ func chart_times() -> Array[float]:
 # ---------------------------------------------------------------- process
 
 func _process(delta: float) -> void:
-	if is_synced():
+	# Bila ada player sinkron: ketukan hanya maju saat musik benar-benar main.
+	if _sync_player != null and is_instance_valid(_sync_player):
+		if not is_synced():
+			return # musik di-pause / berhenti -> beat diam
 		if _chart_mode:
 			_process_chart()
 		else:

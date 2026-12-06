@@ -77,6 +77,16 @@ var _char_base_pos: Vector2
 var _char_base_scale: Vector2
 var _char_cached: bool = false
 
+## BGM minigame (disiapkan di sync_rhythm_to_bgm, diputar saat mulai).
+var _bgm_player: AudioStreamPlayer
+var _chart_data: Array[float] = []
+## Node metronome untuk bunyi countdown (opsional).
+var _metronome: AudioStreamPlayer
+## Interval klik metronome (detik). Dari analisis metronome_123.wav = 0.6275s.
+var metronome_interval: float = 0.6275
+## Saat true, say() tidak melanjutkan musik setelah dialog (dipakai alur habit).
+var _hold_bgm: bool = false
+
 func _ready() -> void:
 	_habit_timer = Timer.new()
 	_habit_timer.one_shot = true
@@ -86,30 +96,75 @@ func _ready() -> void:
 	hud = MinigameHUD.new()
 	add_child(hud)
 
+	# Node metronome opsional untuk bunyi countdown.
+	_metronome = get_node_or_null("Metronome") as AudioStreamPlayer
+
 # ------------------------------------------------------------ rhythm helper
 
-## Putar BGM lalu sinkronkan kotak beat ke lagunya memakai song_bpm & beat_offset
-## yang bisa diatur dari Inspector. Bila offset belum diisi (0) namun lagu
-## punya intro, pengguna bisa menggeser beat_offset secara manual.
+## Siapkan BGM & beat, TANPA memutar musik. Musik baru dinyalakan saat
+## gameplay dimulai (setelah countdown) lewat start_bgm_and_beats().
 func sync_rhythm_to_bgm(player: AudioStreamPlayer) -> void:
 	if player == null or player.stream == null:
 		return
+	_bgm_player = player
 	AudioHelper.enable_loop(player)
 	player.volume_db = 0.0
-	player.play()
 
 	# Mode chart per-kotak bila beatmap tersedia.
-	var chart := _load_beatmap()
-	if not chart.is_empty():
-		var loop_len := player.stream.get_length()
-		RhythmClock.sync_to_bgm_chart(player, chart, loop_len)
+	_chart_data = _load_beatmap()
+	if not _chart_data.is_empty():
 		# Jumlah kotak mengikuti banyaknya onset (dibatasi agar tak penuh layar).
 		if hud:
-			hud.set_dot_count(clampi(chart.size(), 4, 12))
-		return
+			hud.set_dot_count(clampi(_chart_data.size(), 4, 12))
+	# Kotak beat jangan berkedip sebelum gameplay mulai.
+	if hud:
+		hud.set_beat_visuals_enabled(false)
 
-	# Fallback: metronom berbasis BPM.
-	RhythmClock.sync_to_bgm(player, effective_song_bpm(), beat_offset)
+## Nyalakan musik + kotak beat tepat saat gameplay dimulai.
+## Selalu restart lagu dari awal dan reset state kotak.
+func start_bgm_and_beats() -> void:
+	if _bgm_player and is_instance_valid(_bgm_player):
+		_bgm_player.play(0.0) # mulai dari awal
+
+	if not _chart_data.is_empty() and _bgm_player:
+		var loop_len := _bgm_player.stream.get_length()
+		RhythmClock.sync_to_bgm_chart(_bgm_player, _chart_data, loop_len)
+	elif _bgm_player:
+		RhythmClock.sync_to_bgm(_bgm_player, effective_song_bpm(), beat_offset)
+
+	if hud:
+		hud.reset_beat_visuals()
+		hud.set_beat_visuals_enabled(true)
+
+## Mulai putar musik (mis. saat latihan) tanpa reset state.
+func play_bgm() -> void:
+	if _bgm_player and is_instance_valid(_bgm_player):
+		_bgm_player.play()
+		var loop_len := _bgm_player.stream.get_length()
+		if not _chart_data.is_empty():
+			RhythmClock.sync_to_bgm_chart(_bgm_player, _chart_data, loop_len)
+		else:
+			RhythmClock.sync_to_bgm(_bgm_player, effective_song_bpm(), beat_offset)
+		if hud:
+			hud.set_beat_visuals_enabled(true)
+
+## Hentikan musik & kotak beat (mis. saat dialog).
+func pause_bgm_and_beats() -> void:
+	if _bgm_player and is_instance_valid(_bgm_player) and _bgm_player.playing:
+		_bgm_player.stream_paused = true
+	if hud:
+		hud.set_beat_visuals_enabled(false)
+
+## Lanjutkan musik & kotak beat setelah dialog.
+func resume_bgm_and_beats() -> void:
+	if _bgm_player and is_instance_valid(_bgm_player) and _bgm_player.stream_paused:
+		_bgm_player.stream_paused = false
+	if hud:
+		hud.set_beat_visuals_enabled(true)
+
+func stop_bgm() -> void:
+	if _bgm_player and is_instance_valid(_bgm_player):
+		_bgm_player.stop()
 
 ## Muat daftar waktu onset dari beatmap JSON. Kosong bila tidak ada/gagal.
 func _load_beatmap() -> Array[float]:
@@ -203,6 +258,11 @@ func say(cue: String, with_character: bool = false) -> void:
 	if with_character:
 		dialogue_character_begin()
 
+	# Saat dialog: hentikan musik & kedipan kotak.
+	var bgm_was_playing := _bgm_player != null and is_instance_valid(_bgm_player) and _bgm_player.playing
+	if bgm_was_playing:
+		pause_bgm_and_beats()
+
 	# Jaga state pause sebelumnya: dialog selalu mem-pause, lalu dikembalikan.
 	var was_paused: bool = tree.paused
 	tree.paused = true
@@ -210,6 +270,10 @@ func say(cue: String, with_character: bool = false) -> void:
 	_balloon = null
 	if is_instance_valid(tree):
 		tree.paused = was_paused
+
+	# Lanjutkan musik hanya bila memang sedang bermain dan tidak ditahan.
+	if bgm_was_playing and is_running and not _hold_bgm:
+		resume_bgm_and_beats()
 
 	if with_character:
 		dialogue_character_end()
@@ -234,8 +298,15 @@ func wait(seconds: float) -> void:
 	await tree.create_timer(seconds, true).timeout
 
 func run_countdown(from_value: int = 3) -> void:
+	# Bunyikan metronome selama countdown (bila ada), agar angka mengikuti klik.
+	if _metronome and is_instance_valid(_metronome):
+		_metronome.play()
 	if hud:
-		await hud.play_countdown(from_value)
+		await hud.play_countdown(from_value, metronome_interval)
+	else:
+		await wait(metronome_interval * from_value)
+	if _metronome and is_instance_valid(_metronome):
+		_metronome.stop()
 
 # ------------------------------------------------------------ node helpers
 
@@ -308,7 +379,8 @@ func run_intro_flow() -> void:
 		await say(cue)
 		await wait(0.3)
 
-	# 4) Latihan beat.
+	# 4) Latihan beat — musik mulai di sini agar pemain bisa merasakan iramanya.
+	play_bgm()
 	await practice_until_hits()
 
 	# 5) Apresiasi + pengumuman mulai.
@@ -325,10 +397,12 @@ func run_intro_flow() -> void:
 	await run_countdown(3)
 	begin_play()
 
-## Mulai gameplay sungguhan. Turunan boleh override (mis. mix_it).
+## Mulai gameplay sungguhan. Turunan boleh override (mis. mix_it),
+## tapi wajib memanggil start_bgm_and_beats() agar musik & kotak aktif.
 func begin_play() -> void:
 	if _round_finished:
 		return
+	start_bgm_and_beats()
 	is_running = true
 	_schedule_next_habit()
 
@@ -435,6 +509,10 @@ func trigger_old_habit() -> void:
 		return
 	is_habit_active = true
 
+	# Hentikan musik & kotak selama dialog ganggu + countdown.
+	_hold_bgm = true
+	pause_bgm_and_beats()
+
 	on_habit_tease_begin()
 
 	if not habit_notice_cue.is_empty():
@@ -446,6 +524,16 @@ func trigger_old_habit() -> void:
 	await run_countdown(3)
 
 	on_habit_tease_end()
+
+	# Mulai lagi musik & kotak untuk fase melawan habit.
+	_hold_bgm = false
+	if _bgm_player and is_instance_valid(_bgm_player):
+		if _bgm_player.playing and _bgm_player.stream_paused:
+			_bgm_player.stream_paused = false
+		elif not _bgm_player.playing:
+			play_bgm()
+	if hud:
+		hud.set_beat_visuals_enabled(true)
 
 	_habit_gauge = HABIT_START_METER
 	if hud:
@@ -544,6 +632,8 @@ func finish_minigame() -> void:
 		RhythmClock.beat.disconnect(_on_habit_beat)
 	if hud:
 		hud.hide_habit()
+		hud.set_beat_visuals_enabled(false)
+	stop_bgm()
 
 	var grade := "C"
 	if fundamental_score >= 90: grade = "S"
