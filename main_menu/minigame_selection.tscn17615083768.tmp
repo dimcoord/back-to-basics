@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://dey15mi0u12fo"]
+
+[ext_resource type="Script" uid="uid://dypgh0033wa48" path="res://main_menu/minigame_selection.gd" id="1_gd1jy"]
+[ext_resource type="Texture2D" uid="uid://bin6jh3det0j4" path="res://assets/sprites/Dapur.png" id="1_ldg12"]
+[ext_resource type="PackedScene" uid="uid://sceond3kc5fs" path="res://minigames/chop_it/chop_it.tscn" id="2_ys1tr"]
+[ext_resource type="PackedScene" uid="uid://mty8e77qneai" path="res://minigames/heat_it/heat_it.tscn" id="4_ugc4q"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cao1e"]
+size = Vector2(151, 94)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0wa7h"]
+size = Vector2(139, 96)
+
+[node name="MinigameSelection" type="Node2D" unique_id=418925244]
+script = ExtResource("1_gd1jy")
+chop_it_scene = ExtResource("2_ys1tr")
+heat_it_scene = ExtResource("4_ugc4q")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1737872407]
+position = Vector2(575.25, 324.6875)
+scale = Vector2(0.40333334, 0.3759448)
+texture = ExtResource("1_ldg12")
+
+[node name="CutStation" type="Area2D" parent="." unique_id=771393669]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CutStation" unique_id=35339896]
+position = Vector2(317.5, 347)
+shape = SubResource("RectangleShape2D_cao1e")
+
+[node name="HeatStation" type="Area2D" parent="." unique_id=20244841]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HeatStation" unique_id=272422783]
+position = Vector2(697.5, 333)
+shape = SubResource("RectangleShape2D_0wa7h")

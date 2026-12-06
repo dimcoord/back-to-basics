@@ -1,45 +1,46 @@
 [gd_scene format=3 uid="uid://6ca6npc3mk41"]
 
-[ext_resource type="Script" uid="uid://dilqmqkm15s2q" path="res://Menu/main_menu.gd" id="1_218iu"]
-[ext_resource type="Texture2D" uid="uid://bin6jh3det0j4" path="res://assets/sprites/Dapur.png" id="1_sla5p"]
-[ext_resource type="Texture2D" uid="uid://vjjwlantlvm7" path="res://assets/sprites/Button/Button.png" id="2_dtkyu"]
-[ext_resource type="FontFile" uid="uid://csmbxujwlcspk" path="res://assets/Fonts/Fusion Pixel 10px Monospaced/fusion-pixel-10px-monospaced-ja.otf" id="2_vv7ca"]
-[ext_resource type="Texture2D" uid="uid://d18l3bbtb0qma" path="res://assets/sprites/Button/Exit_Button.png" id="3_fw3rq"]
-[ext_resource type="Texture2D" uid="uid://c6swjc1w0xkqk" path="res://assets/sprites/Character.png" id="3_ohgnh"]
-[ext_resource type="Texture2D" uid="uid://bgfqipuon1mxn" path="res://assets/sprites/Back.png" id="5_cn2sd"]
-[ext_resource type="Texture2D" uid="uid://4grgu0uwio7k" path="res://assets/sprites/To.png" id="6_vv7ca"]
-[ext_resource type="Texture2D" uid="uid://c5pjhcy2f4m76" path="res://assets/sprites/Basic.png" id="7_218iu"]
+[ext_resource type="Script" uid="uid://dilqmqkm15s2q" path="res://main_menu/main_menu.gd" id="1_usuts"]
+[ext_resource type="Texture2D" uid="uid://bin6jh3det0j4" path="res://assets/sprites/Dapur.png" id="2_icle4"]
+[ext_resource type="FontFile" uid="uid://csmbxujwlcspk" path="res://assets/Fonts/Fusion Pixel 10px Monospaced/fusion-pixel-10px-monospaced-ja.otf" id="3_jbex7"]
+[ext_resource type="Texture2D" uid="uid://vjjwlantlvm7" path="res://assets/sprites/Button/Button.png" id="4_hm2qx"]
+[ext_resource type="Texture2D" uid="uid://d18l3bbtb0qma" path="res://assets/sprites/Button/Exit_Button.png" id="5_3uqbi"]
+[ext_resource type="Texture2D" uid="uid://c6swjc1w0xkqk" path="res://assets/sprites/Character.png" id="6_klpfm"]
+[ext_resource type="Texture2D" uid="uid://bgfqipuon1mxn" path="res://assets/sprites/Back.png" id="7_lvww8"]
+[ext_resource type="Texture2D" uid="uid://4grgu0uwio7k" path="res://assets/sprites/To.png" id="8_24l0l"]
+[ext_resource type="Texture2D" uid="uid://c5pjhcy2f4m76" path="res://assets/sprites/Basic.png" id="9_ci3bv"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sla5p"]
-texture = ExtResource("2_dtkyu")
+texture = ExtResource("4_hm2qx")
 region_rect = Rect2(31.128, 20.318, 52.017, 22.96)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fw3rq"]
-texture = ExtResource("2_dtkyu")
+texture = ExtResource("4_hm2qx")
 region_rect = Rect2(31.128, 20.318, 52.017, 22.96)
 modulate_color = Color(0.47397572, 0.47397572, 0.47397572, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rw3mj"]
-texture = ExtResource("2_dtkyu")
+texture = ExtResource("4_hm2qx")
 region_rect = Rect2(31.12777, 20.317924, 52.016624, 22.959915)
 modulate_color = Color(0.73300546, 0.7330054, 0.7330054, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4kxuq"]
-texture = ExtResource("3_fw3rq")
+texture = ExtResource("5_3uqbi")
 region_rect = Rect2(30.67463, 20.621395, 52.565773, 23.107319)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dtkyu"]
-texture = ExtResource("3_fw3rq")
+texture = ExtResource("5_3uqbi")
 region_rect = Rect2(30.675, 20.621, 52.566, 23.107)
 modulate_color = Color(0.44291076, 0.44291076, 0.44291073, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ohgnh"]
-texture = ExtResource("3_fw3rq")
+texture = ExtResource("5_3uqbi")
 region_rect = Rect2(30.675, 20.621, 52.566, 23.107)
 modulate_color = Color(0.80049086, 0.80049074, 0.80049074, 1)
 
 [node name="MainMenu" type="CanvasLayer" unique_id=1162107157]
-script = ExtResource("1_218iu")
+script = ExtResource("1_usuts")
+start_scene_path = "uid://dey15mi0u12fo"
 
 [node name="Background" type="TextureRect" parent="." unique_id=380183767]
 anchors_preset = 15
@@ -53,7 +54,7 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-texture = ExtResource("1_sla5p")
+texture = ExtResource("2_icle4")
 expand_mode = 1
 
 [node name="Button" type="Control" parent="." unique_id=1486649792]
@@ -72,7 +73,7 @@ offset_transform_position = Vector2(-2.72, 0)
 theme_override_colors/font_color = Color(0.24839982, 0.24840039, 0.24839991, 1)
 theme_override_colors/font_pressed_color = Color(0.18000486, 0.1800049, 0.1800048, 1)
 theme_override_colors/font_hover_color = Color(0.24705882, 0.24705882, 0.24705882, 1)
-theme_override_fonts/font = ExtResource("2_vv7ca")
+theme_override_fonts/font = ExtResource("3_jbex7")
 theme_override_font_sizes/font_size = 84
 theme_override_styles/normal = SubResource("StyleBoxTexture_sla5p")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_fw3rq")
@@ -104,24 +105,24 @@ offset_bottom = 40.0
 [node name="Character" type="Sprite2D" parent="Title" unique_id=1402570627]
 position = Vector2(208, 327)
 scale = Vector2(0.2, 0.2)
-texture = ExtResource("3_ohgnh")
+texture = ExtResource("6_klpfm")
 region_enabled = true
 region_rect = Rect2(150.88916, 213.71326, 2007.916, 3198.9668)
 
 [node name="Label-Back" type="Sprite2D" parent="Title" unique_id=630844964]
 position = Vector2(556, 80)
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("5_cn2sd")
+texture = ExtResource("7_lvww8")
 
 [node name="Label-To" type="Sprite2D" parent="Title" unique_id=663988724]
 position = Vector2(876, 78)
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("6_vv7ca")
+texture = ExtResource("8_24l0l")
 
 [node name="Label-Basic" type="Sprite2D" parent="Title" unique_id=1066400807]
 position = Vector2(597, 308)
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("7_218iu")
+texture = ExtResource("9_ci3bv")
 
 [connection signal="pressed" from="Button/Start" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="Button/Exit" to="." method="_on_exit_pressed"]

@@ -1,119 +1,134 @@
-# minigames/heat_it/heat_it.gd
+# minigames/time_it/time_it.gd
 extends BaseMinigame
 
-var current_temp: float = 25.0
-var target_range: Vector2 = Vector2(160.0, 180.0)
-var heat_input: float = 0.0
-var duration: float = 15.0
+const STAGE_ANIMATIONS: Array[StringName] = [&"raw", &"half_done", &"well_done", &"burnt"]
+const STAGE_WELL_DONE: int = 2
+const STAGE_BURNT: int = 3
 
-@onready var timer: Timer = $Timer
-@onready var timer_label: Label = $TimerLabel
-@onready var temp_bar: ProgressBar = $TempBar
-@onready var temp_label: Label = $TempBar/Label
-@onready var impatience_meter: ProgressBar = $ImpatienceMeter
-@onready var impatience_timer: Timer = $ImpatienceMeter/ImpatienceTimer
-@onready var stove: AnimatedSprite2D = $Stove
+@onready var food: AnimatedSprite2D = $Food
 @onready var pan: AnimatedSprite2D = $Pan
-@onready var heat_slider: VSlider = $HSlider
-@onready var impatience: CanvasLayer = $Impatience
-@onready var impatience_delay: Timer = $Impatience/Delay
+@onready var status_label: Label = $TimerLabel
+@onready var auto_fail_timer: Timer = $Timer
+
+var _stage_index: int = 0
+var _round_over: bool = false
+var _careless_prompt: Label
+var _careless_triggered: bool = false
 
 func _ready() -> void:
 	super._ready()
-	timer.timeout.connect(_on_timer_timeout)
-	timer_label.text = str(ceili(timer.wait_time))
-	temp_label.text = "%d°C" % roundi(current_temp)
-	heat_slider.min_value = 0.0
-	heat_slider.max_value = 3.0
-	heat_slider.step = 1.0
-	heat_slider.value = 0.0
-	heat_slider.modulate.a = 0.0
-	heat_slider.mouse_filter = Control.MOUSE_FILTER_STOP
-	heat_slider.value_changed.connect(_on_heat_slider_value_changed)
-	impatience.visible = false
-	impatience_delay.stop()
-	impatience.connect("impatience_resolved", _on_impatience_resolved)
-	_apply_stove_animation()
-	_apply_pan_animation()
+	minigame_id = "time_it"
+	fundamental_name = "Timing"
+	habit_name = "Carelessness"
+
+	# time_it memakai Carelessness, bukan Impatience: buang node skill-check impatience.
+	var legacy_impatience := get_node_or_null("Impatience")
+	if legacy_impatience:
+		legacy_impatience.queue_free()
+
+	auto_fail_timer.one_shot = true
+	auto_fail_timer.timeout.connect(_on_auto_fail_timeout)
+
+	_build_careless_prompt()
+
+	if pan and pan.sprite_frames and pan.sprite_frames.has_animation(&"oiled"):
+		pan.animation = &"oiled"
+		pan.play()
+
+	_apply_stage()
 	start_minigame()
 
 func start_minigame() -> void:
 	super.start_minigame()
-	timer.start()
-	impatience_timer.start()
+	# Carelessness dikendalikan oleh progres doneness, bukan timer acak.
+	habit_timer.stop()
+	if not RhythmClock.bar.is_connected(_on_bar):
+		RhythmClock.bar.connect(_on_bar)
 
-func _on_heat_slider_value_changed(value: float) -> void:
-	_apply_stove_animation()
-
-func _apply_stove_animation() -> void:
-	if not is_instance_valid(heat_slider) or not is_instance_valid(stove):
+func _on_bar(_bar_index: int) -> void:
+	if not is_running or _round_over:
 		return
-	match int(roundf(heat_slider.value)):
-		3:
-			stove.animation = &"large_fire"
-		2:
-			stove.animation = &"medium_fire"
-		1:
-			stove.animation = &"small_fire"
-		_:
-			stove.animation = &"off"
-	stove.play()
+	_stage_index = mini(_stage_index + 1, STAGE_BURNT)
+	_apply_stage()
+	if _stage_index == STAGE_BURNT:
+		# Beri satu bar grace sebelum dinyatakan hangus.
+		auto_fail_timer.start(RhythmClock.seconds_per_beat() * RhythmClock.beats_per_bar)
 
-func _apply_pan_animation() -> void:
-	if not is_instance_valid(pan):
+func _apply_stage() -> void:
+	if food:
+		food.animation = STAGE_ANIMATIONS[_stage_index]
+		food.play()
+	if status_label:
+		status_label.text = _stage_text()
+	_update_careless_prompt()
+
+func _stage_text() -> String:
+	match _stage_index:
+		0: return "Mentah"
+		1: return "Setengah matang"
+		2: return "Matang — angkat!"
+		_: return "Gosong!"
+
+func _update_careless_prompt() -> void:
+	if _careless_prompt == null:
 		return
-	var target := &"warm"
-	if temp_bar.value < 30.0:
-		target = &"cold"
-	elif temp_bar.value > 175.0:
-		target = &"hot"
-	if pan.animation != target:
-		pan.animation = target
-		pan.play()
+	# Godaan Carelessness: dorongan mengangkat terlalu cepat saat belum matang.
+	var tempting := _stage_index == 1 and not _round_over
+	_careless_prompt.visible = tempting
+	if tempting and not _careless_triggered:
+		_careless_triggered = true
+		EventBus.habit_triggered.emit(habit_name, 1.0)
 
-func _process(delta: float) -> void:
-	if not is_running:
+func _input(event: InputEvent) -> void:
+	if not is_running or _round_over:
 		return
+	if not event.is_action_pressed("lift"):
+		return
+	get_viewport().set_input_as_handled()
+	_judge_lift()
 
-	# Kontrol api pemain lewat kenop kompor (0 = mati, 1 = api kecil, 2 = api sedang, 3 = api besar)
-	match int(roundf(heat_slider.value)):
+func _judge_lift() -> void:
+	if _round_over:
+		return
+	_round_over = true
+	auto_fail_timer.stop()
+	if RhythmClock.bar.is_connected(_on_bar):
+		RhythmClock.bar.disconnect(_on_bar)
+	_careless_prompt.visible = false
+
+	match _stage_index:
+		STAGE_WELL_DONE:
+			fundamental_score = minf(fundamental_score + 10.0, 100.0)
+			EventBus.habit_resisted.emit(habit_name)
 		0:
-			current_temp -= 5.0 * delta
+			fundamental_score -= 40.0
 		1:
-			current_temp += 5.0 * delta
-		2:
-			current_temp += 10.0 * delta
-		3:
-			current_temp += 15.0 * delta
+			# Mengangkat terlalu cepat = gagal menahan Carelessness.
+			fundamental_score -= 50.0
+		_:
+			fundamental_score -= 45.0
 
-	current_temp = clamp(current_temp, 25.0, 500.0)
-	temp_bar.value = current_temp
-	temp_label.text = "%d°C" % roundi(current_temp)
-	_apply_pan_animation()
-	timer_label.text = str(ceili(timer.time_left))
-	impatience_meter.value = clamp((1.0 - impatience_timer.time_left / impatience_timer.wait_time) * 100.0, 0.0, 100.0)
-
-	# Cek apakah di luar zona aman
-	if current_temp < target_range.x or current_temp > target_range.y:
-		fundamental_score -= 8.0 * delta
-
-func _on_impatience_resolved(success: bool) -> void:
-	impatience.visible = false
-	if not success:
-		current_temp += 100.0
-		heat_slider.value = 3
-		temp_bar.value = current_temp
-		temp_label.text = "%d°C" % roundi(current_temp)
-		_apply_pan_animation()
-	impatience_meter.value = 0.0
-	impatience_timer.start()
-
-
-func _on_impatience_timer_timeout() -> void:
-	impatience_meter.value = 100.0
-	impatience.visible = true
-	impatience_delay.start()
-
-func _on_timer_timeout() -> void:
-	timer_label.text = "0"
 	finish_minigame()
+
+func _on_auto_fail_timeout() -> void:
+	if not _round_over:
+		_judge_lift()
+
+func _build_careless_prompt() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+
+	_careless_prompt = Label.new()
+	_careless_prompt.text = "Angkat sekarang?!"
+	_careless_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_careless_prompt.add_theme_font_size_override("font_size", 40)
+	_careless_prompt.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
+	_careless_prompt.visible = false
+	layer.add_child(_careless_prompt)
+	_careless_prompt.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_careless_prompt.position.y = 40.0
+
+func _exit_tree() -> void:
+	if RhythmClock.bar.is_connected(_on_bar):
+		RhythmClock.bar.disconnect(_on_bar)

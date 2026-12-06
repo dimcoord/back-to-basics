@@ -1,40 +1,40 @@
 [gd_scene format=3 uid="uid://ctgbe0qkspuke"]
 
-[ext_resource type="FontFile" uid="uid://csmbxujwlcspk" path="res://assets/Fonts/Fusion Pixel 10px Monospaced/fusion-pixel-10px-monospaced-ja.otf" id="1_7o4d0"]
-[ext_resource type="Script" uid="uid://efx3djpogb85" path="res://Menu/pause_menu.gd" id="1_qxtyl"]
-[ext_resource type="Texture2D" uid="uid://vjjwlantlvm7" path="res://assets/sprites/Button/Button.png" id="2_tv8f1"]
+[ext_resource type="Script" uid="uid://efx3djpogb85" path="res://main_menu/pause_menu.gd" id="1_c4xyt"]
+[ext_resource type="FontFile" uid="uid://csmbxujwlcspk" path="res://assets/Fonts/Fusion Pixel 10px Monospaced/fusion-pixel-10px-monospaced-ja.otf" id="2_a5p7s"]
+[ext_resource type="Texture2D" uid="uid://vjjwlantlvm7" path="res://assets/sprites/Button/Button.png" id="3_u05t0"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dehqv"]
-texture = ExtResource("2_tv8f1")
+texture = ExtResource("3_u05t0")
 region_rect = Rect2(30.501213, 21.040054, 52.23098, 22.356445)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_j2cck"]
-texture = ExtResource("2_tv8f1")
+texture = ExtResource("3_u05t0")
 region_rect = Rect2(30.501, 21.04, 52.231, 22.356)
 modulate_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2on0c"]
-texture = ExtResource("2_tv8f1")
+texture = ExtResource("3_u05t0")
 region_rect = Rect2(30.501, 21.04, 52.351, 22.356)
 modulate_color = Color(0.73333335, 0.73333335, 0.73333335, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_28aqb"]
-texture = ExtResource("2_tv8f1")
+texture = ExtResource("3_u05t0")
 region_rect = Rect2(30.501, 21.04, 52.231, 22.356)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xcmcy"]
-texture = ExtResource("2_tv8f1")
+texture = ExtResource("3_u05t0")
 region_rect = Rect2(30.501, 21.04, 52.231, 22.35)
 modulate_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_avgy8"]
-texture = ExtResource("2_tv8f1")
+texture = ExtResource("3_u05t0")
 region_rect = Rect2(30.501, 21.04, 52.231, 22.356)
 modulate_color = Color(0.73333335, 0.73333335, 0.73333335, 1)
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=967780085]
 process_mode = 3
-script = ExtResource("1_qxtyl")
+script = ExtResource("1_c4xyt")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=619308897]
 anchors_preset = 15
@@ -55,7 +55,7 @@ offset_left = -150.0
 offset_right = 150.0
 offset_bottom = 100.0
 grow_horizontal = 2
-theme_override_fonts/font = ExtResource("1_7o4d0")
+theme_override_fonts/font = ExtResource("2_a5p7s")
 theme_override_font_sizes/font_size = 100
 text = "PAUSED"
 horizontal_alignment = 1
@@ -86,7 +86,7 @@ grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(2, 2)
 theme_override_colors/font_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
-theme_override_fonts/font = ExtResource("1_7o4d0")
+theme_override_fonts/font = ExtResource("2_a5p7s")
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxTexture_dehqv")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_j2cck")
@@ -108,7 +108,7 @@ grow_horizontal = 2
 grow_vertical = 0
 scale = Vector2(2, 2)
 theme_override_colors/font_color = Color(0.4745098, 0.4745098, 0.4745098, 1)
-theme_override_fonts/font = ExtResource("1_7o4d0")
+theme_override_fonts/font = ExtResource("2_a5p7s")
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxTexture_28aqb")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_xcmcy")

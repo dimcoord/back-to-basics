@@ -1,3 +1,4 @@
+class_name LadleCursor
 extends CanvasLayer
 
 @onready var sprite: Sprite2D = $Sprite2D
