@@ -1,65 +1,92 @@
 # minigames/chop_it/chop_it.gd
 extends BaseMinigame
 
+const CUT_GOOD_WINDOW: float = 0.12
+const CUT_PERFECT_WINDOW: float = 0.05
+const CUT_OFFBEAT_PENALTY: float = 8.0
+const CHOP_BEAT_LOCK: float = 0.28
+
 @export var target_cuts: int = 6
+
 var current_cuts: int = 0
-var perfectionist_gauge: float = 0.0 # Jika mencapai 100, MC membuang bahan karena "tidak simetris"
 
 @onready var knife_guide: Line2D = $KnifeGuide
+@onready var ingredients: AnimatedSprite2D = $Ingredients
 @onready var perfectionist_overlay: Control = $PerfectionistOverlay
 
 func _ready() -> void:
 	super._ready()
 	minigame_id = "chop_it"
 	fundamental_name = "Cutting"
-	habit_name = "Perfectionist"
-	perfectionist_overlay.visible = false
+	habit_name = "Wasteful"
+	habit_bark = "Buang saja yang tidak simetris... estetika itu segalanya!"
 
-func _process(delta: float) -> void:
-	if not is_running:
+	# Matikan sistem skill-check bawaan; rhythm sekarang lewat HUD bersama.
+	var legacy_rhythm := get_node_or_null("Rhythm")
+	if legacy_rhythm:
+		legacy_rhythm.queue_free()
+	if perfectionist_overlay:
+		perfectionist_overlay.visible = false
+
+	start_minigame()
+
+func start_minigame() -> void:
+	super.start_minigame()
+	hud.show_bark("Potong bawang TEPAT di beat. Jangan buang yang masih bagus!")
+
+func _unhandled_input(event: InputEvent) -> void:
+	super._unhandled_input(event)
+	if get_viewport().is_input_handled():
 		return
-		
+	if not is_running or _round_finished:
+		return
 	if is_habit_active:
-		# Distraksi: Kursor pisau melambat & gauge obsesi simetri naik
-		perfectionist_gauge += 25.0 * delta
-		knife_guide.position.x += sin(Time.get_ticks_msec() * 0.02) * 2.0 # Tangan ragu-ragu
-		
-		if perfectionist_gauge >= 100.0:
-			# Penalti: MC membuang potongan bawang yang sebenarnya sudah cukup bagus
-			fundamental_score -= 15.0
-			perfectionist_gauge = 0.0
-			resolve_old_habit()
-
-func _input(event: InputEvent) -> void:
-	if not is_running:
 		return
-		
-	# Mekanik melawan Perfectionist: Tekan Spasi untuk menarik napas / abaikan estetika
-	if is_habit_active and event.is_action_pressed("resist_habit"):
-		perfectionist_gauge -= 35.0
-		if perfectionist_gauge <= 0.0:
-			perfectionist_gauge = 0.0
-			perfectionist_overlay.visible = false
-			resolve_old_habit()
-		return
-
-	# Mekanik Memotong
 	if event.is_action_pressed("chop"):
+		get_viewport().set_input_as_handled()
 		_perform_cut()
 
-func trigger_old_habit() -> void:
-	super.trigger_old_habit()
-	perfectionist_overlay.visible = true
-
 func _perform_cut() -> void:
-	var accuracy = _calculate_cut_accuracy() # 0.0 - 1.0 berdasarkan jarak ke garis target
-	if accuracy < 0.7:
-		fundamental_score -= (1.0 - accuracy) * 10.0
-	
+	var good := RhythmClock.is_on_beat(CUT_GOOD_WINDOW)
+	var perfect := RhythmClock.is_on_beat(CUT_PERFECT_WINDOW)
+
+	if perfect:
+		add_score(4.0)
+		hud.show_bark("Potongan sempurna!")
+	elif good:
+		add_score(1.0)
+	else:
+		add_score(-CUT_OFFBEAT_PENALTY)
+		hud.show_bark("Meleset dari irama! Sisa potongan berantakan.")
+
 	current_cuts += 1
+	_advance_ingredient()
+
 	if current_cuts >= target_cuts:
 		finish_minigame()
 
-func _calculate_cut_accuracy() -> float:
-	# Logika cek posisi knife_guide terhadap target_line terdekat
-	return 0.9
+func _advance_ingredient() -> void:
+	if ingredients == null or ingredients.sprite_frames == null:
+		return
+	if not ingredients.sprite_frames.has_animation(&"leek"):
+		return
+	var count := ingredients.sprite_frames.get_frame_count(&"leek")
+	if count <= 0:
+		return
+	ingredients.animation = &"leek"
+	ingredients.stop()
+	ingredients.frame = mini(current_cuts, count - 1)
+
+func on_habit_started() -> void:
+	if perfectionist_overlay:
+		perfectionist_overlay.visible = true
+	hud.show_bark("Tangan ragu mengejar potongan 'sempurna'... lawan dengan tap di beat!")
+
+func on_habit_resisted() -> void:
+	if perfectionist_overlay:
+		perfectionist_overlay.visible = false
+
+func on_habit_failed() -> void:
+	if perfectionist_overlay:
+		perfectionist_overlay.visible = false
+	hud.show_bark("Kamu membuang bahan yang masih layak. Boros!")

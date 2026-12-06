@@ -1,119 +1,150 @@
 # minigames/heat_it/heat_it.gd
 extends BaseMinigame
 
-var current_temp: float = 25.0
-var target_range: Vector2 = Vector2(160.0, 180.0)
-var heat_input: float = 0.0
-var duration: float = 15.0
+const PUMP_HEAT: float = 9.0
+const HEAT_DECAY: float = 7.0
+const ON_BEAT_BONUS: float = 4.0
+const OFFBEAT_HEAT_PENALTY: float = 5.0
+const TARGET_LOW: float = 60.0
+const TARGET_HIGH: float = 85.0
+const OVERHEAT: float = 100.0
 
-@onready var timer: Timer = $Timer
-@onready var timer_label: Label = $TimerLabel
+var heat_level: float = 0.0
+var round_time: float = 20.0
+var time_left: float = 0.0
+
 @onready var temp_bar: ProgressBar = $TempBar
 @onready var temp_label: Label = $TempBar/Label
-@onready var impatience_meter: ProgressBar = $ImpatienceMeter
-@onready var impatience_timer: Timer = $ImpatienceMeter/ImpatienceTimer
 @onready var stove: AnimatedSprite2D = $Stove
 @onready var pan: AnimatedSprite2D = $Pan
 @onready var heat_slider: VSlider = $HSlider
-@onready var impatience: CanvasLayer = $Impatience
-@onready var impatience_delay: Timer = $Impatience/Delay
+@onready var timer_label: Label = $TimerLabel
+@onready var impatience_meter: ProgressBar = $ImpatienceMeter
+@onready var impatience_timer: Timer = $ImpatienceMeter/ImpatienceTimer
+@onready var legacy_impatience: CanvasLayer = get_node_or_null("Impatience")
 
 func _ready() -> void:
 	super._ready()
-	timer.timeout.connect(_on_timer_timeout)
-	timer_label.text = str(ceili(timer.wait_time))
-	temp_label.text = "%d°C" % roundi(current_temp)
-	heat_slider.min_value = 0.0
-	heat_slider.max_value = 3.0
-	heat_slider.step = 1.0
-	heat_slider.value = 0.0
-	heat_slider.modulate.a = 0.0
-	heat_slider.mouse_filter = Control.MOUSE_FILTER_STOP
-	heat_slider.value_changed.connect(_on_heat_slider_value_changed)
-	impatience.visible = false
-	impatience_delay.stop()
-	impatience.connect("impatience_resolved", _on_impatience_resolved)
-	_apply_stove_animation()
-	_apply_pan_animation()
+	minigame_id = "heat_it"
+	fundamental_name = "Temperature"
+	habit_name = "Impatience"
+	habit_bark = "Cepat! Naikkan api sekarang juga, tak perlu tunggu beat!"
+
+	if legacy_impatience:
+		legacy_impatience.queue_free()
+	if impatience_meter:
+		impatience_meter.visible = false
+	if impatience_timer:
+		impatience_timer.stop()
+	if heat_slider:
+		heat_slider.visible = false
+
+	if temp_bar:
+		temp_bar.min_value = 0
+		temp_bar.max_value = 100
+	if temp_label:
+		temp_label.text = "0%"
+
+	time_left = round_time
 	start_minigame()
 
 func start_minigame() -> void:
 	super.start_minigame()
-	timer.start()
-	impatience_timer.start()
-
-func _on_heat_slider_value_changed(value: float) -> void:
-	_apply_stove_animation()
-
-func _apply_stove_animation() -> void:
-	if not is_instance_valid(heat_slider) or not is_instance_valid(stove):
-		return
-	match int(roundf(heat_slider.value)):
-		3:
-			stove.animation = &"large_fire"
-		2:
-			stove.animation = &"medium_fire"
-		1:
-			stove.animation = &"small_fire"
-		_:
-			stove.animation = &"off"
-	stove.play()
-
-func _apply_pan_animation() -> void:
-	if not is_instance_valid(pan):
-		return
-	var target := &"warm"
-	if temp_bar.value < 30.0:
-		target = &"cold"
-	elif temp_bar.value > 175.0:
-		target = &"hot"
-	if pan.animation != target:
-		pan.animation = target
-		pan.play()
+	hud.show_bark("Tekan [SPASI] TEPAT di beat untuk memompa panas ke zona hijau.")
 
 func _process(delta: float) -> void:
-	if not is_running:
+	if not is_running or _round_finished:
 		return
 
-	# Kontrol api pemain lewat kenop kompor (0 = mati, 1 = api kecil, 2 = api sedang, 3 = api besar)
-	match int(roundf(heat_slider.value)):
-		0:
-			current_temp -= 5.0 * delta
-		1:
-			current_temp += 5.0 * delta
-		2:
-			current_temp += 10.0 * delta
-		3:
-			current_temp += 15.0 * delta
+	heat_level = maxf(heat_level - HEAT_DECAY * delta, 0.0)
+	_update_temp_visual()
 
-	current_temp = clamp(current_temp, 25.0, 500.0)
-	temp_bar.value = current_temp
-	temp_label.text = "%d°C" % roundi(current_temp)
+	time_left -= delta
+	if timer_label:
+		timer_label.text = "%d" % ceili(maxf(time_left, 0.0))
+
+	if heat_level >= OVERHEAT:
+		add_score(-15.0)
+		hud.show_bark("Kepanasan! Sabar itu kunci.")
+		heat_level = OVERHEAT - 25.0
+		_update_temp_visual()
+
+	if time_left <= 0.0:
+		_finish_heat_round()
+
+func _unhandled_input(event: InputEvent) -> void:
+	super._unhandled_input(event)
+	if get_viewport().is_input_handled():
+		return
+	if not is_running or _round_finished:
+		return
+	if is_habit_active:
+		return
+	if event.is_action_pressed("pump"):
+		get_viewport().set_input_as_handled()
+		_pump()
+
+func _pump() -> void:
+	var in_zone := heat_level >= TARGET_LOW and heat_level <= TARGET_HIGH
+	var on_beat := RhythmClock.is_on_beat(0.12)
+
+	heat_level = minf(heat_level + PUMP_HEAT, OVERHEAT)
+	if on_beat:
+		add_score(ON_BEAT_BONUS)
+	elif in_zone:
+		# Di zona aman tapi meleset dari beat: tetap jalan, tanpa bonus.
+		pass
+	else:
+		add_score(-OFFBEAT_HEAT_PENALTY)
+		hud.show_bark("Pompa meleset dari beat — api jadi kacau.")
+
+	_update_temp_visual()
+
+func _update_temp_visual() -> void:
+	if temp_bar:
+		temp_bar.value = heat_level
+	if temp_label:
+		temp_label.text = "%d%%" % roundi(heat_level)
+	if heat_slider and is_instance_valid(heat_slider):
+		heat_slider.value = clampf(roundf(heat_level / 34.0), 0.0, 3.0)
+	_apply_stove_animation()
 	_apply_pan_animation()
-	timer_label.text = str(ceili(timer.time_left))
-	impatience_meter.value = clamp((1.0 - impatience_timer.time_left / impatience_timer.wait_time) * 100.0, 0.0, 100.0)
 
-	# Cek apakah di luar zona aman
-	if current_temp < target_range.x or current_temp > target_range.y:
-		fundamental_score -= 8.0 * delta
+func _apply_stove_animation() -> void:
+	if stove == null or stove.sprite_frames == null:
+		return
+	var anim := &"off"
+	if heat_level > 70.0:
+		anim = &"large_fire"
+	elif heat_level > 40.0:
+		anim = &"medium_fire"
+	elif heat_level > 8.0:
+		anim = &"small_fire"
+	if stove.animation != anim:
+		stove.animation = anim
+		stove.play()
 
-func _on_impatience_resolved(success: bool) -> void:
-	impatience.visible = false
-	if not success:
-		current_temp += 100.0
-		heat_slider.value = 3
-		temp_bar.value = current_temp
-		temp_label.text = "%d°C" % roundi(current_temp)
-		_apply_pan_animation()
-	impatience_meter.value = 0.0
-	impatience_timer.start()
+func _apply_pan_animation() -> void:
+	if pan == null or pan.sprite_frames == null:
+		return
+	var anim := &"cold"
+	if heat_level > 70.0:
+		anim = &"hot"
+	elif heat_level > 35.0:
+		anim = &"warm"
+	if pan.animation != anim:
+		pan.animation = anim
+		pan.play()
 
-
-func _on_impatience_timer_timeout() -> void:
-	impatience_meter.value = 100.0
-	impatience.visible = true
-	impatience_delay.start()
-
-func _on_timer_timeout() -> void:
-	timer_label.text = "0"
+func _finish_heat_round() -> void:
+	var in_zone := heat_level >= TARGET_LOW and heat_level <= TARGET_HIGH
+	if in_zone:
+		add_score(10.0)
+		hud.show_bark("Suhu sempurna! Kesabaran terbayar.")
 	finish_minigame()
+
+func on_habit_started() -> void:
+	hud.show_bark("Impatience menggoda: 'Buang ritme, pompa brutal saja!' Tahan di beat.")
+
+func on_habit_failed() -> void:
+	add_score(-10.0, false)

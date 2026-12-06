@@ -42,14 +42,23 @@ modulate_color = Color(0.80049086, 0.80049074, 0.80049074, 1)
 script = ExtResource("1_usuts")
 start_scene_path = "uid://dey15mi0u12fo"
 
+[node name="DarkOverlay" type="CanvasLayer" parent="." unique_id=49248409]
+
+[node name="ColorRect" type="ColorRect" parent="DarkOverlay" unique_id=558038630]
+offset_left = -3.0
+offset_top = -9.0
+offset_right = 1166.0
+offset_bottom = 652.0
+color = Color(0, 0, 0, 0.58431375)
+
 [node name="Background" type="TextureRect" parent="." unique_id=380183767]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 1.0
 offset_top = -3.0
-offset_right = -1.0
-offset_bottom = -1.0
+offset_right = 9.0
+offset_bottom = 4.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
@@ -57,72 +66,74 @@ size_flags_vertical = 4
 texture = ExtResource("2_icle4")
 expand_mode = 1
 
-[node name="Button" type="Control" parent="." unique_id=1486649792]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1337156359]
+
+[node name="Button" type="Control" parent="CanvasLayer" unique_id=1486649792]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Start" type="Button" parent="Button" unique_id=1640541135]
+[node name="Start" type="Button" parent="CanvasLayer/Button" unique_id=1640541135]
 layout_mode = 0
-offset_left = 848.0
-offset_top = 256.0
-offset_right = 1104.0
-offset_bottom = 383.0
+offset_left = 857.0
+offset_top = 390.0
+offset_right = 1090.0
+offset_bottom = 485.0
 offset_transform_position = Vector2(-2.72, 0)
 theme_override_colors/font_color = Color(0.24839982, 0.24840039, 0.24839991, 1)
 theme_override_colors/font_pressed_color = Color(0.18000486, 0.1800049, 0.1800048, 1)
 theme_override_colors/font_hover_color = Color(0.24705882, 0.24705882, 0.24705882, 1)
 theme_override_fonts/font = ExtResource("3_jbex7")
-theme_override_font_sizes/font_size = 84
+theme_override_font_sizes/font_size = 66
 theme_override_styles/normal = SubResource("StyleBoxTexture_sla5p")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_fw3rq")
 theme_override_styles/hover = SubResource("StyleBoxTexture_rw3mj")
 text = "START"
 
-[node name="Exit" type="Button" parent="Button" unique_id=439124740]
+[node name="Exit" type="Button" parent="CanvasLayer/Button" unique_id=439124740]
 layout_mode = 0
-offset_left = 848.0
-offset_top = 472.0
-offset_right = 1104.0
-offset_bottom = 585.0
+offset_left = 853.0
+offset_top = 496.0
+offset_right = 1088.0
+offset_bottom = 582.0
 theme_override_styles/normal = SubResource("StyleBoxTexture_4kxuq")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_dtkyu")
 theme_override_styles/hover = SubResource("StyleBoxTexture_ohgnh")
 
-[node name="BGM" type="AudioStreamPlayer" parent="." unique_id=1411902224]
+[node name="BGM" type="AudioStreamPlayer" parent="CanvasLayer" unique_id=1411902224]
 
-[node name="SFX_Click" type="AudioStreamPlayer" parent="." unique_id=155721996]
+[node name="SFX_Click" type="AudioStreamPlayer" parent="CanvasLayer" unique_id=155721996]
 
-[node name="Start_SFX_Click" type="AudioStreamPlayer" parent="." unique_id=140925451]
+[node name="Start_SFX_Click" type="AudioStreamPlayer" parent="CanvasLayer" unique_id=140925451]
 
-[node name="Title" type="Control" parent="." unique_id=1638160207]
+[node name="Title" type="Control" parent="CanvasLayer" unique_id=1638160207]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Character" type="Sprite2D" parent="Title" unique_id=1402570627]
+[node name="Character" type="Sprite2D" parent="CanvasLayer/Title" unique_id=1402570627]
 position = Vector2(208, 327)
 scale = Vector2(0.2, 0.2)
 texture = ExtResource("6_klpfm")
 region_enabled = true
 region_rect = Rect2(150.88916, 213.71326, 2007.916, 3198.9668)
 
-[node name="Label-Back" type="Sprite2D" parent="Title" unique_id=630844964]
-position = Vector2(556, 80)
-scale = Vector2(0.5, 0.5)
+[node name="Label-Back" type="Sprite2D" parent="CanvasLayer/Title" unique_id=630844964]
+position = Vector2(544, 118.99999)
+scale = Vector2(0.35978043, 0.3325688)
 texture = ExtResource("7_lvww8")
 
-[node name="Label-To" type="Sprite2D" parent="Title" unique_id=663988724]
-position = Vector2(876, 78)
-scale = Vector2(0.5, 0.5)
+[node name="Label-To" type="Sprite2D" parent="CanvasLayer/Title" unique_id=663988724]
+position = Vector2(787.125, 117.5625)
+scale = Vector2(0.32909182, 0.33906734)
 texture = ExtResource("8_24l0l")
 
-[node name="Label-Basic" type="Sprite2D" parent="Title" unique_id=1066400807]
-position = Vector2(597, 308)
-scale = Vector2(0.5, 0.5)
+[node name="Label-Basic" type="Sprite2D" parent="CanvasLayer/Title" unique_id=1066400807]
+position = Vector2(583, 245)
+scale = Vector2(0.3797405, 0.338685)
 texture = ExtResource("9_ci3bv")
 
-[connection signal="pressed" from="Button/Start" to="." method="_on_start_pressed"]
-[connection signal="pressed" from="Button/Exit" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="CanvasLayer/Button/Start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="CanvasLayer/Button/Exit" to="." method="_on_exit_pressed"]

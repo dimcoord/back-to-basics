@@ -3,14 +3,22 @@
 [ext_resource type="Script" uid="uid://dbuncd1u5n00m" path="res://minigames/mix_it/mix_it.gd" id="1_n2y3l"]
 [ext_resource type="Texture2D" uid="uid://bs0e31pue1db5" path="res://minigames/mix_it/assets/Mangkuk-Adonan(2).png" id="2_3rxc4"]
 [ext_resource type="PackedScene" uid="uid://owtpnhtxtt22" path="res://minigames/mix_it/cursor/stirring-spoon-ladle/ladle_cursor.tscn" id="2_4ylps"]
+[ext_resource type="Texture2D" uid="uid://dckki67bec2vv" path="res://assets/sprites/bg 3-678c.png" id="2_l8hcb"]
 
 [node name="MixIt" type="Node2D" unique_id=96740527]
 script = ExtResource("1_n2y3l")
 
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1091204242]
+position = Vector2(575.25, 322)
+scale = Vector2(4.0333333, 3.8023255)
+texture = ExtResource("2_l8hcb")
+
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1428093003]
 texture_filter = 1
-offset_right = 1151.7693
-offset_bottom = 651.0
+offset_left = 2.0
+offset_top = 65.0
+offset_right = 1153.7693
+offset_bottom = 716.0
 texture = ExtResource("2_3rxc4")
 
 [node name="LadleCursor" parent="." unique_id=1121960873 instance=ExtResource("2_4ylps")]

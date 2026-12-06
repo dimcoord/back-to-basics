@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://difilxjudw3mt" path="res://minigames/chop_it/chop_it.gd" id="1_geiao"]
 [ext_resource type="Texture2D" uid="uid://6vktcj2h1mt8" path="res://minigames/chop_it/assets/Talenan.png" id="2_ccbag"]
+[ext_resource type="Texture2D" uid="uid://dckki67bec2vv" path="res://assets/sprites/bg 3-678c.png" id="2_ua1mg"]
 [ext_resource type="Texture2D" uid="uid://d1pkq1ljqgtgo" path="res://minigames/chop_it/assets/Daun Bawang-Cut.png" id="3_ouuar"]
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="4_ua1mg"]
 [ext_resource type="Texture2D" uid="uid://by02wons27g1f" path="res://minigames/chop_it/assets/Knife(POV).png" id="5_gyv8a"]
@@ -92,6 +93,11 @@ animations = [{
 
 [node name="ChopIt" type="Node2D" unique_id=842226376]
 script = ExtResource("1_geiao")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1057623281]
+position = Vector2(575.25, 322)
+scale = Vector2(4.0333333, 3.8023255)
+texture = ExtResource("2_ua1mg")
 
 [node name="CuttingBoard" type="Sprite2D" parent="." unique_id=1440403040]
 texture_filter = 1

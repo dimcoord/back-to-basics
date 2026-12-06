@@ -1,4 +1,3 @@
-
 extends Node2D
 
 @export var chop_it_scene: PackedScene
@@ -6,26 +5,123 @@ extends Node2D
 @export var heat_it_scene: PackedScene
 @export var time_it_scene: PackedScene
 
-@onready var instruction: Label = $UI/Instruction
+const MIX_STATION_POS := Vector2(485, 405)
+const TIME_STATION_POS := Vector2(838, 360)
+const STATION_SIZE := Vector2(150, 110)
 
+@onready var instruction: Label = _ensure_instruction()
+
+var _stations: Dictionary = {}
+
+func _ensure_instruction() -> Label:
+	var existing := get_node_or_null("UI/Instruction") as Label
+	if existing:
+		return existing
+
+	var ui := get_node_or_null("UI") as Control
+	if ui == null:
+		ui = Control.new()
+		ui.name = "UI"
+		add_child(ui)
+
+	var label := Label.new()
+	label.name = "Instruction"
+	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", Color(1, 1, 1))
+	label.position = Vector2(40, 40)
+	ui.add_child(label)
+	return label
 
 func _ready() -> void:
-	$CutStation.input_event.connect(
-		_on_station_clicked.bind("chop_it")
-	)
+	if mix_it_scene == null:
+		mix_it_scene = load("res://minigames/mix_it/mix_it.tscn")
+	if time_it_scene == null:
+		time_it_scene = load("res://minigames/time_it/time_it.tscn")
 
-	$HeatStation.input_event.connect(
-		_on_station_clicked.bind("heat_it")
-	)
+	_register_station($CutStation, "chop_it")
+	_register_station($HeatStation, "heat_it")
 
-	#$MixStation.input_event.connect(
-		#_on_station_clicked.bind("mix_it")
-	#)
+	var mix_station := _ensure_station("MixStation", MIX_STATION_POS)
+	_register_station(mix_station, "mix_it")
 
-	#$TimeStation.input_event.connect(
-		#_on_station_clicked.bind("time_it")
-	#)
+	var time_station := _ensure_station("TimeStation", TIME_STATION_POS)
+	_register_station(time_station, "time_it")
 
+	#_update_instruction()
+
+func _ensure_station(node_name: String, pos: Vector2) -> Area2D:
+	var existing := get_node_or_null(node_name) as Area2D
+	if existing:
+		return existing
+
+	var area := Area2D.new()
+	area.name = node_name
+	area.position = pos
+	area.input_pickable = true
+
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = STATION_SIZE
+	shape.shape = rect
+	area.add_child(shape)
+
+	var hint := Label.new()
+	hint.name = "Hint"
+	hint.text = ""
+	hint.add_theme_font_size_override("font_size", 16)
+	hint.add_theme_color_override("font_color", Color(1, 1, 0.6))
+	hint.position = Vector2(-60, -STATION_SIZE.y * 0.5 - 26)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	area.add_child(hint)
+
+	add_child(area)
+	return area
+
+func _register_station(area: Area2D, station_id: String) -> void:
+	if area == null:
+		return
+	_stations[station_id] = area
+	area.input_pickable = true
+	_ensure_hint(area)
+	area.input_event.connect(_on_station_clicked.bind(station_id))
+	area.mouse_entered.connect(_on_station_hover.bind(station_id, true))
+	area.mouse_exited.connect(_on_station_hover.bind(station_id, false))
+
+func _ensure_hint(area: Area2D) -> void:
+	if area.get_node_or_null("Hint") != null:
+		return
+	var hint := Label.new()
+	hint.name = "Hint"
+	hint.text = ""
+	hint.add_theme_font_size_override("font_size", 16)
+	hint.add_theme_color_override("font_color", Color(1, 1, 0.6))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	area.add_child(hint)
+	hint.position = Vector2(-70, -90)
+
+func _on_station_hover(station_id: String, hovered: bool) -> void:
+	var area := _stations.get(station_id) as Area2D
+	if area == null:
+		return
+	var hint := area.get_node_or_null("Hint") as Label
+	if hint:
+		if hovered:
+			hint.text = _station_label(station_id).to_upper()
+		else:
+			hint.text = ""
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hovered else Input.CURSOR_ARROW)
+
+func _station_label(station_id: String) -> String:
+	match station_id:
+		"chop_it": return "Potong (Cut It)"
+		"heat_it": return "Panaskan (Heat It)"
+		"mix_it": return "Aduk (Mix It)"
+		"time_it": return "Waktu (Time It)"
+	return station_id
+
+func _update_instruction() -> void:
+	if instruction:
+		instruction.text = "Pilih stasiun di dapur untuk melatih dasar memasak."
 
 func _on_station_clicked(
 	viewport: Node,
@@ -33,31 +129,27 @@ func _on_station_clicked(
 	shape_idx: int,
 	station_id: String
 ) -> void:
-
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			open_minigame(station_id)
 
-
 func open_minigame(station_id: String) -> void:
-
 	var selected_scene: PackedScene
 
 	match station_id:
 		"chop_it":
 			selected_scene = chop_it_scene
-
 		"mix_it":
 			selected_scene = mix_it_scene
-
 		"heat_it":
 			selected_scene = heat_it_scene
-
 		"time_it":
 			selected_scene = time_it_scene
 
 	if selected_scene == null:
-		push_warning("Minigame scene belum di-assign!")
+		push_warning("Minigame scene belum di-assign untuk: %s" % station_id)
 		return
 
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_packed(selected_scene)

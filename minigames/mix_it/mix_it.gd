@@ -21,7 +21,6 @@ var _target_angle: float = 0.0
 var _total_advanced: float = 0.0
 var _engaged: bool = false
 var _player_angle: float = 0.0
-var _round_over: bool = false
 
 var _overlay: CircleOverlay
 var _decoy_layer: CanvasLayer
@@ -51,6 +50,7 @@ func _ready() -> void:
 	minigame_id = "mix_it"
 	fundamental_name = "Proportion"
 	habit_name = "Impulsiveness"
+	habit_bark = "Tambah sedikit bumbu lagi... yang berani bereksperimen itu hebat!"
 
 	var viewport_size := get_viewport_rect().size
 	_center = viewport_size * 0.5
@@ -63,15 +63,14 @@ func _ready() -> void:
 
 func start_minigame() -> void:
 	super.start_minigame()
-	# Impulsiveness dimunculkan lewat timer bumbu liar, bukan jadwal habit generik.
-	habit_timer.stop()
+	# Impulsiveness dimunculkan lewat bumbu liar, bukan jadwal habit generik.
+	_habit_timer.stop()
 	ladle_cursor.set_hover_cursor()
-	_schedule_decoy()
+	hud.show_bark("Aduk mengikuti lingkaran & beat. Abaikan bumbu liar!")
 
 func _process(delta: float) -> void:
-	if not is_running or _round_over:
+	if not is_running or _round_finished:
 		return
-
 	_update_tracing(delta)
 	_update_overlay()
 
@@ -89,13 +88,12 @@ func _update_tracing(delta: float) -> void:
 	if _engaged:
 		var error := absf(wrapf(_player_angle - _target_angle, -PI, PI))
 		var error_ratio := clampf(error / PI, 0.0, 1.0)
-		fundamental_score -= error_ratio * TRACING_PENALTY_RATE * delta
+		add_score(-error_ratio * TRACING_PENALTY_RATE * delta, false)
 	else:
-		# Tidak mengikuti lingkaran sama sekali juga merusak adukan.
-		fundamental_score -= IDLE_PENALTY_RATE * delta
+		add_score(-IDLE_PENALTY_RATE * delta, false)
 
 	if _total_advanced >= TARGET_ROTATIONS * TAU:
-		_finish_round()
+		finish_minigame()
 
 func _update_overlay() -> void:
 	_overlay.target_angle = _target_angle
@@ -104,20 +102,13 @@ func _update_overlay() -> void:
 	_overlay.progress = clampf(_total_advanced / (TARGET_ROTATIONS * TAU), 0.0, 1.0)
 	_overlay.queue_redraw()
 
-func _finish_round() -> void:
-	if _round_over:
-		return
-	_round_over = true
-	_clear_decoy()
-	finish_minigame()
-
 func _schedule_decoy() -> void:
-	if _round_over:
+	if _round_finished:
 		return
 	_decoy_timer.start(randf_range(2.0, 4.0))
 
 func _on_decoy_timer_timeout() -> void:
-	if not is_running or _round_over:
+	if not is_running or _round_finished:
 		return
 	_spawn_decoy()
 	_schedule_decoy()
@@ -139,7 +130,8 @@ func _spawn_decoy() -> void:
 
 func _on_decoy_pressed() -> void:
 	# Impulsiveness: menuruti godaan menambah bumbu liar.
-	fundamental_score -= DECOY_PENALTY
+	add_score(-DECOY_PENALTY)
+	hud.show_bark("Menambah bumbu tanpa rencana — impulsif!")
 	_clear_decoy()
 
 func _clear_decoy() -> void:

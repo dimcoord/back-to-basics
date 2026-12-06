@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://mty8e77qneai"]
 
 [ext_resource type="Script" uid="uid://c4fi18i4gf7h1" path="res://minigames/heat_it/heat_it.gd" id="1_geckb"]
+[ext_resource type="Texture2D" uid="uid://dckki67bec2vv" path="res://assets/sprites/bg 3-678c.png" id="2_jxa4g"]
 [ext_resource type="Texture2D" uid="uid://dyynqmtxkmhrb" path="res://minigames/heat_it/assets/Kompor(kecil)-Sheet.png" id="2_uj8yt"]
 [ext_resource type="Texture2D" uid="uid://ctxnk8lvhja5k" path="res://minigames/heat_it/assets/Kompor(Besar)-Sheet.png" id="2_w0tda"]
 [ext_resource type="Texture2D" uid="uid://crxpjjbyjg0rw" path="res://minigames/heat_it/assets/Kompor(Sedang)-Sheet.png" id="3_dqjh8"]
@@ -211,6 +212,11 @@ animations = [{
 
 [node name="HeatIt" type="Node2D" unique_id=1997922334]
 script = ExtResource("1_geckb")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1049063853]
+position = Vector2(575.25, 322)
+scale = Vector2(4.0333333, 3.8023255)
+texture = ExtResource("2_jxa4g")
 
 [node name="TempBar" type="ProgressBar" parent="." unique_id=1537846067]
 offset_left = 694.0
