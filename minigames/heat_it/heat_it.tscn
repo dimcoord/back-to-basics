@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="9_2k1l3"]
 [ext_resource type="PackedScene" uid="uid://dex5c20ou5odd" path="res://minigames/impatience.tscn" id="10_ui0lq"]
 [ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="11_ngp8w"]
-[ext_resource type="AudioStream" uid="uid://cbcsxdyf2sddd" path="res://assets/audio/bgm/track_1/track_1.wav" id="13_ibbh0"]
+[ext_resource type="AudioStream" uid="uid://dlpbmtnw2gqq" path="res://assets/audio/bgm/track_3/bossanova3_chord.wav" id="13_ibbh0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aa85j"]
 atlas = ExtResource("2_w0tda")

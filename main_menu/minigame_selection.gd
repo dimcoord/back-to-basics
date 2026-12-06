@@ -121,14 +121,7 @@ func _ready() -> void:
 	_register_station($CutStation, "chop_it")
 	_register_station($HeatStation, "heat_it")
 	_register_station($MixStation, "mix_it")
-
-	# Create stations through code if they do not exist
-
-	var time_station := _ensure_station(
-		"TimeStation",
-		TIME_STATION_POS
-	)
-	_register_station(time_station, "time_it")
+	_register_station($TimeStation, "time_it")
 
 	# Siapkan ring highlight untuk semua stasiun (disembunyikan dulu).
 	for station_id in _stations.keys():
@@ -157,8 +150,11 @@ func _update_guidance() -> void:
 		# Semua stasiun selesai.
 		if instruction:
 			instruction.text = "Semua tahap selesai! Hebat."
+		_show_serve_button()
 		_show_dialogue("all_done")
 		return
+
+	_hide_serve_button()
 
 	if instruction:
 		instruction.text = "Giliran: %s. Ikuti panduan Theo." % _station_label(next_id)
@@ -249,6 +245,71 @@ func _stop_blink() -> void:
 	if _blink_target and is_instance_valid(_blink_target):
 		_blink_target.visible = false
 	_blink_target = null
+
+
+## ==========================================
+# SERVE BUTTON + ENDING
+# ==========================================
+
+var _serve_button: Button
+var _serve_layer: CanvasLayer
+
+func _show_serve_button() -> void:
+	if _serve_button == null:
+		_serve_layer = CanvasLayer.new()
+		_serve_layer.name = "ServeLayer"
+		_serve_layer.layer = 20
+		add_child(_serve_layer)
+
+		_serve_button = Button.new()
+		_serve_button.text = "Sajikan"
+		_serve_button.add_theme_font_size_override("font_size", 24)
+		_serve_layer.add_child(_serve_button)
+
+		# Pojok kanan bawah.
+		_serve_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		_serve_button.custom_minimum_size = Vector2(180, 56)
+		_serve_button.offset_left = -212
+		_serve_button.offset_top = -88
+		_serve_button.offset_right = -32
+		_serve_button.offset_bottom = -32
+
+		_serve_button.pressed.connect(_on_serve_pressed)
+
+	_serve_button.visible = true
+
+func _hide_serve_button() -> void:
+	if _serve_button:
+		_serve_button.visible = false
+
+func _on_serve_pressed() -> void:
+	if is_instance_valid(_balloon):
+		return
+	# Tanya konfirmasi lewat dialog (opsi). Bila pilih "sajikan", GameManager
+	# .serve_confirmed akan di-set oleh mutation di serve_yes.
+	GameManager.serve_confirmed = false
+	await _show_dialogue("serve_confirm")
+	if GameManager.serve_confirmed:
+		_go_to_ending()
+
+
+## Fade-out lalu masuk ke scene ending.
+func _go_to_ending() -> void:
+	is_transitioning = true
+	_stop_blink()
+	_play_entry_fade_reverse()
+	await get_tree().create_timer(entry_fade_duration).timeout
+	get_tree().change_scene_to_file("res://narrative/ending_scene.tscn")
+
+
+func _play_entry_fade_reverse() -> void:
+	var tw := create_tween()
+	tw.tween_property(
+		dark_overlay,
+		"color:a",
+		1.0,
+		entry_fade_duration
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Portait Theo/Bianca disembunyikan total saat masuk scene.

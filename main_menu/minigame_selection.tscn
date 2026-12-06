@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://mty8e77qneai" path="res://minigames/heat_it/heat_it.tscn" id="4_ugc4q"]
 [ext_resource type="Texture2D" uid="uid://bssblfdb5kkkq" path="res://assets/sprites/Mangkuk-Adonan.png" id="5_2mb8d"]
 [ext_resource type="AudioStream" uid="uid://bmvrjncop8em6" path="res://assets/audio/bgm/Main.wav" id="6_gd1jy"]
+[ext_resource type="Texture2D" uid="uid://bj7iefjjjkw5e" path="res://assets/sprites/DapurWok.png" id="6_ugc4q"]
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="7_0s63u"]
 [ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="8_ugc4q"]
 
@@ -16,8 +17,11 @@ size = Vector2(151, 94)
 size = Vector2(139, 96)
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_2mb8d"]
-radius = 42.0
-height = 84.0
+radius = 48.0
+height = 96.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_riqys"]
+radius = 43.104523
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_51mip"]
 animations = [{
@@ -80,6 +84,19 @@ texture = ExtResource("5_2mb8d")
 position = Vector2(909, 375)
 shape = SubResource("CapsuleShape2D_2mb8d")
 
+[node name="TimeStation" type="Area2D" parent="." unique_id=48866587]
+position = Vector2(-388, -36)
+
+[node name="Sprite2D" type="Sprite2D" parent="TimeStation" unique_id=1970784648]
+texture_filter = 1
+position = Vector2(924.5781, 386.14063)
+scale = Vector2(2.6361408, 2.7649038)
+texture = ExtResource("6_ugc4q")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TimeStation" unique_id=923257263]
+position = Vector2(918, 393)
+shape = SubResource("CircleShape2D_riqys")
+
 [node name="DarkOverlay" type="ColorRect" parent="." unique_id=244789551]
 visible = false
 offset_left = -7.0
@@ -89,6 +106,7 @@ offset_bottom = 653.0
 color = Color(0, 0, 0, 0.58431375)
 
 [node name="Bianca" type="AnimatedSprite2D" parent="." unique_id=1928570119]
+visible = false
 texture_filter = 1
 position = Vector2(191.8125, 351.23367)
 scale = Vector2(2.825, 2.8403206)
@@ -96,6 +114,7 @@ sprite_frames = SubResource("SpriteFrames_51mip")
 flip_h = true
 
 [node name="Theo" type="Sprite2D" parent="." unique_id=1341154780]
+visible = false
 texture_filter = 1
 position = Vector2(1032.8125, 354.23367)
 scale = Vector2(2.4108906, 2.6238937)

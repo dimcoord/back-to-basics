@@ -49,4 +49,21 @@ Theo: Perhatikan yang berkedip—itu giliranmu sekarang.
 ~ all_done
 Theo: Semua tahap sudah kau lewati. Bala-bala pertamamu... tidak buruk juga.
 Theo: Tapi ini baru awal. Masih banyak yang harus kau latih dari dasar.
+Theo: Kau bisa mengulang stasiun mana pun untuk memperbaiki nilaimu.
+Theo: Kalau sudah puas, sajikan hidanganmu dan kita akhiri hari ini.
+=> END
+
+
+~ serve_confirm
+Theo: Jadi... sudah selesai? Kau puas dengan hasilnya?
+- Sudah, sajikan. => serve_yes
+- Belum, aku mau ulangi dulu. => serve_no
+
+~ serve_yes
+do GameManager.serve_confirmed = true
+Theo: Baik. Mari kita lihat hasil kerja kerasmu hari ini.
+=> END
+
+~ serve_no
+Theo: Tidak apa-apa. Perbaiki dulu yang masih kurang, aku menunggu.
 => END

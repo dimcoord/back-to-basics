@@ -21,6 +21,9 @@ var equipped_attachments: Dictionary = {
 var current_recipe_id: String = "sop_sayur"
 var is_cooking_active: bool = false
 
+## Di-set lewat mutation dialog saat pemain memilih "sajikan" di dapur.
+var serve_confirmed: bool = false
+
 # Urutan stasiun minigame sesuai alur memasak (bala-bala).
 const STATION_ORDER: Array[String] = ["chop_it", "heat_it", "mix_it", "time_it"]
 
@@ -55,6 +58,13 @@ func get_next_station() -> String:
 ## Boleh dimainkan hanya jika stasiun ini adalah giliran berikutnya.
 func can_play_station(station_id: String) -> bool:
 	return get_next_station() == station_id
+
+## Semua stasiun sudah diselesaikan.
+func all_stations_completed() -> bool:
+	for station_id in STATION_ORDER:
+		if not is_station_completed(station_id):
+			return false
+	return true
 
 func reset_station_progress() -> void:
 	completed_stations.clear()

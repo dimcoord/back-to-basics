@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c1caw3npipsv3"]
 
+[ext_resource type="Script" uid="uid://cvqrd73lo50s5" path="res://narrative/gameplay_scene.gd" id="1_p7ijw"]
 [ext_resource type="Texture2D" uid="uid://r67cn37ltx76" path="res://narrative/backgrounds/dining theo.png" id="1_t076p"]
 [ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="2_p7ijw"]
 [ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="3_y4kkj"]
@@ -17,6 +18,7 @@ animations = [{
 }]
 
 [node name="GameplayScene" type="Node2D" unique_id=575089461]
+script = ExtResource("1_p7ijw")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1148949813]
 texture_filter = 1

@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://v18hqpemdi84"]
+
+[ext_resource type="Script" uid="uid://cg6v66fybhnru" path="res://narrative/ending_scene.gd" id="1_jsthy"]
+[ext_resource type="Texture2D" uid="uid://c5at70tlh7ec1" path="res://narrative/backgrounds/dapur theo.png" id="2_hqxsc"]
+[ext_resource type="Texture2D" uid="uid://b367dlq5cp6f" path="res://assets/sprites/chara1.png" id="3_ouppi"]
+[ext_resource type="Texture2D" uid="uid://ctpv02cw2j07" path="res://assets/sprites/theo-neutral.png" id="4_4tovn"]
+[ext_resource type="AudioStream" uid="uid://dtlc6wgkiyhkq" path="res://assets/audio/bgm/Dialogue.wav" id="5_5ug6p"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_6heu2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ouppi")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="EndingScene" type="Node2D" unique_id=739960531]
+script = ExtResource("1_jsthy")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1021356872]
+texture_filter = 1
+position = Vector2(576.25, 322.5)
+scale = Vector2(4.0473685, 3.7732558)
+texture = ExtResource("2_hqxsc")
+
+[node name="Bianca" type="AnimatedSprite2D" parent="." unique_id=1897724008]
+texture_filter = 1
+position = Vector2(171, 351)
+scale = Vector2(2.825, 2.8403206)
+sprite_frames = SubResource("SpriteFrames_6heu2")
+flip_h = true
+
+[node name="Theo" type="Sprite2D" parent="." unique_id=1324591844]
+texture_filter = 1
+position = Vector2(1038, 354)
+scale = Vector2(2.4108906, 2.6238937)
+texture = ExtResource("4_4tovn")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1150886749]
+offset_left = -3.0
+offset_top = -9.0
+offset_right = 1166.0
+offset_bottom = 652.0
+color = Color(0, 0, 0, 0.58431375)
+
+[node name="BGM" type="AudioStreamPlayer" parent="." unique_id=408852758]
+stream = ExtResource("5_5ug6p")
