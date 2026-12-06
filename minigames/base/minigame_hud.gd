@@ -33,7 +33,6 @@ var _result_score: Label
 var _replay_button: Button
 
 var _countdown_label: Label
-var _practice_label: Label
 var _fade_rect: ColorRect
 
 func _ready() -> void:
@@ -58,7 +57,6 @@ func _build() -> void:
 	_build_habit_panel()
 	_build_bark()
 	_build_popup()
-	_build_practice()
 	_build_countdown()
 	_build_result()
 	_build_fade()
@@ -196,20 +194,6 @@ func _build_popup() -> void:
 	_popup.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_popup.add_theme_font_size_override("font_size", 28)
 	_popup.modulate.a = 0.0
-
-func _build_practice() -> void:
-	_practice_label = Label.new()
-	_root.add_child(_practice_label)
-	_practice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_practice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_practice_label.offset_top = -180
-	_practice_label.offset_bottom = -120
-	_practice_label.offset_left = -420
-	_practice_label.offset_right = 420
-	_practice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_practice_label.add_theme_font_size_override("font_size", 22)
-	_practice_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
-	_practice_label.visible = false
 
 func _build_countdown() -> void:
 	_countdown_label = Label.new()
@@ -360,18 +344,6 @@ func show_bark(text: String) -> void:
 	_bark_tween = create_tween()
 	_bark_tween.tween_interval(1.6)
 	_bark_tween.tween_property(_bark_label, "modulate:a", 0.0, 0.6)
-
-# ---------------------------------------------------------------- practice
-
-func show_practice_prompt(text: String) -> void:
-	if _practice_label == null:
-		return
-	_practice_label.text = text
-	_practice_label.visible = true
-
-func hide_practice_prompt() -> void:
-	if _practice_label:
-		_practice_label.visible = false
 
 # ---------------------------------------------------------------- countdown
 

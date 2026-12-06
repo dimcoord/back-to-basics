@@ -9,11 +9,6 @@ const HABIT_HIT_REDUCTION: float = 22.0
 const HABIT_PERFECT_REDUCTION: float = 32.0
 const HABIT_MISCLICK_PENALTY: float = 6.0
 
-## Jumlah ketukan berhasil saat latihan sebelum gameplay sungguhan mulai.
-const PRACTICE_REQUIRED_HITS: int = 4
-## Jendela toleransi "tepat di beat" saat latihan.
-const PRACTICE_BEAT_WINDOW: float = 0.1
-
 ## Path dialog bersama untuk semua minigame.
 const DIALOGUE_PATH := "res://narrative/generic_retries/levels/minigame_dialogue.dialogue"
 
@@ -52,16 +47,10 @@ var guide_cues: Array[String] = []
 var success_cues: Array[String] = []
 ## Cue "kita mulai" sebelum countdown (sistem).
 var start_announce_cue: String = ""
-## Cue pengingat bila latihan sering gagal (sistem, cue bersama).
-var practice_reminder_cue: String = "practice_reminder"
 ## Cue Theo menyadari kebiasaan lama muncul.
 var habit_notice_cue: String = ""
 ## Cue narator menjelaskan mekanik melawan kebiasaan.
 var habit_mechanic_cue: String = ""
-
-## Teks prompt latihan & tombol aksinya.
-var practice_instruction: String = "Tekan [SPASI] tepat saat TITIK BEAT menyala."
-var practice_action: StringName = &"chop"
 
 var fundamental_score: float = 100.0
 var is_running: bool = false
@@ -379,11 +368,7 @@ func run_intro_flow() -> void:
 		await say(cue)
 		await wait(0.3)
 
-	# 4) Latihan beat — musik mulai di sini agar pemain bisa merasakan iramanya.
-	play_bgm()
-	await practice_until_hits()
-
-	# 5) Apresiasi + pengumuman mulai.
+	# 4) Apresiasi + pengumuman mulai.
 	for cue in success_cues:
 		if cue.is_empty():
 			continue
@@ -405,70 +390,6 @@ func begin_play() -> void:
 	start_bgm_and_beats()
 	is_running = true
 	_schedule_next_habit()
-
-# ------------------------------------------------------------ practice
-
-func practice_until_hits() -> void:
-	var hits := 0
-	var misses := 0
-	_update_practice_prompt(hits)
-
-	var tree := get_tree()
-	if tree:
-		tree.paused = true
-
-	while hits < PRACTICE_REQUIRED_HITS:
-		if not is_inside_tree():
-			break
-		var pressed := await _practice_beat_cycle()
-		if pressed:
-			hits += 1
-			misses = 0
-			if hud:
-				hud.show_bark("Bagus! %d/%d" % [hits, PRACTICE_REQUIRED_HITS])
-		else:
-			misses += 1
-			if hud:
-				hud.show_bark("Meleset—ikuti nyala titik beat. (%d/%d)" % [hits, PRACTICE_REQUIRED_HITS])
-			if misses >= 4:
-				misses = 0
-				await say(practice_reminder_cue)
-				_update_practice_prompt(hits)
-
-	if tree:
-		tree.paused = false
-	if hud:
-		hud.hide_practice_prompt()
-
-func _update_practice_prompt(hits: int) -> void:
-	if hud:
-		hud.show_practice_prompt("%s (%d/%d)" % [practice_instruction, hits, PRACTICE_REQUIRED_HITS])
-
-## Tunggu satu siklus beat; kembalikan true bila tombol ditekan tepat di beat.
-func _practice_beat_cycle() -> bool:
-	var guard := 0.0
-	while not RhythmClock.is_on_beat(PRACTICE_BEAT_WINDOW) and guard < 5.0:
-		if not is_inside_tree():
-			return false
-		await get_tree().process_frame
-		guard += get_process_delta_time()
-
-	var window := 0.0
-	var pressed := false
-	while window < 0.35:
-		if not is_inside_tree():
-			return false
-		await get_tree().process_frame
-		window += get_process_delta_time()
-		if Input.is_action_just_pressed(practice_action):
-			pressed = true
-			break
-
-	while RhythmClock.is_on_beat(PRACTICE_BEAT_WINDOW):
-		if not is_inside_tree():
-			return false
-		await get_tree().process_frame
-	return pressed
 
 # ------------------------------------------------------------ setup / scoring
 

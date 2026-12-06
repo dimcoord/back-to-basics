@@ -59,7 +59,6 @@ func _ready() -> void:
 	start_announce_cue = "heat_start"
 	habit_notice_cue = "heat_habit_notice"
 	habit_mechanic_cue = "heat_habit_mechanic"
-	practice_action = &"pump"
 
 	run_intro_flow()
 

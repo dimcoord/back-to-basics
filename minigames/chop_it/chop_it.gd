@@ -5,9 +5,16 @@ const CUT_GOOD_WINDOW: float = 0.12
 const CUT_PERFECT_WINDOW: float = 0.05
 const CUT_OFFBEAT_PENALTY: float = 8.0
 
+## Total potongan bila tidak ada beatmap (fallback).
 @export var target_cuts: int = 6
+## Jumlah bawang yang harus dihabiskan. Total potongan dibagi rata ke bawang ini.
+@export var onion_count: int = 3
 
 var current_cuts: int = 0
+var total_cuts: int = 6
+var _cuts_per_onion: int = 3
+var _current_onion: int = 0
+var _cuts_on_onion: int = 0
 
 @onready var ingredients: AnimatedSprite2D = $Ingredients
 @onready var perfectionist_overlay: Control = $PerfectionistOverlay
@@ -23,6 +30,13 @@ func _ready() -> void:
 	beatmap_path = "res://assets/audio/bgm/track_1/track_1.beatmap.json"
 	sync_rhythm_to_bgm($AudioStreamPlayer)
 
+	# Total potongan mengikuti jumlah ketukan di beatmap (fallback ke target_cuts).
+	if not _chart_data.is_empty():
+		total_cuts = _chart_data.size()
+	else:
+		total_cuts = target_cuts
+	_cuts_per_onion = maxi(1, int(ceil(float(total_cuts) / float(maxi(onion_count, 1)))))
+
 	var legacy_rhythm := get_node_or_null("Rhythm")
 	if legacy_rhythm:
 		legacy_rhythm.queue_free()
@@ -36,7 +50,6 @@ func _ready() -> void:
 	start_announce_cue = "chop_start"
 	habit_notice_cue = "chop_habit_notice"
 	habit_mechanic_cue = "chop_habit_mechanic"
-	practice_action = &"chop"
 
 	run_intro_flow()
 
@@ -48,6 +61,11 @@ func begin_play() -> void:
 	start_bgm_and_beats()
 	if knife:
 		knife.visible = true
+	# Mulai dari bawang pertama.
+	current_cuts = 0
+	_current_onion = 0
+	_cuts_on_onion = 0
+	_advance_ingredient()
 	is_running = true
 	_schedule_next_habit()
 
@@ -77,9 +95,17 @@ func _perform_cut() -> void:
 		hud.show_bark("Meleset dari irama! Sisa potongan berantakan.")
 
 	current_cuts += 1
+	_cuts_on_onion += 1
+
+	# Bawang terkikis habis? Ganti ke bawang berikutnya (§ new onion starts fresh).
+	if _cuts_on_onion >= _cuts_per_onion and current_cuts < total_cuts:
+		_cuts_on_onion = 0
+		_current_onion += 1
+		hud.show_bark("Bawang %d/%d" % [_current_onion + 1, onion_count])
+
 	_advance_ingredient()
 
-	if current_cuts >= target_cuts:
+	if current_cuts >= total_cuts:
 		finish_minigame()
 
 func _advance_ingredient() -> void:
@@ -92,7 +118,9 @@ func _advance_ingredient() -> void:
 		return
 	ingredients.animation = &"leek"
 	ingredients.stop()
-	ingredients.frame = mini(current_cuts, count - 1)
+	# Frame dalam satu bawang: 0..count-1 sesuai potongan pada bawang ini.
+	var frame := mini(_cuts_on_onion, count - 1)
+	ingredients.frame = frame
 
 # ---------------------------------------------------------------- habit
 

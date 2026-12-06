@@ -70,7 +70,6 @@ func _ready() -> void:
 	start_announce_cue = "mix_start"
 	habit_notice_cue = "mix_habit_notice"
 	habit_mechanic_cue = "mix_habit_mechanic"
-	practice_action = &"chop"
 
 	run_intro_flow()
 
@@ -138,6 +137,10 @@ func trigger_old_habit() -> void:
 		return
 	is_habit_active = true
 
+	# Hentikan musik & kotak selama dialog ganggu + countdown.
+	_hold_bgm = true
+	pause_bgm_and_beats()
+
 	if not habit_notice_cue.is_empty():
 		await say(habit_notice_cue, true)
 		await wait(0.4)
@@ -145,6 +148,16 @@ func trigger_old_habit() -> void:
 		await say(habit_mechanic_cue)
 
 	await run_countdown(3)
+
+	# Mulai lagi musik & kotak untuk fase melawan habit.
+	_hold_bgm = false
+	if _bgm_player and is_instance_valid(_bgm_player):
+		if _bgm_player.playing and _bgm_player.stream_paused:
+			_bgm_player.stream_paused = false
+		elif not _bgm_player.playing:
+			play_bgm()
+	if hud:
+		hud.set_beat_visuals_enabled(true)
 
 	_spawn_decoy()
 	on_habit_started()

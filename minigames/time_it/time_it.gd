@@ -43,7 +43,6 @@ func _ready() -> void:
 	start_announce_cue = "time_start"
 	habit_notice_cue = "time_habit_notice"
 	habit_mechanic_cue = "time_habit_mechanic"
-	practice_action = &"lift"
 
 	run_intro_flow()
 
@@ -98,24 +97,31 @@ func _unhandled_input(event: InputEvent) -> void:
 func _judge_lift() -> void:
 	if _round_finished:
 		return
-	auto_fail_timer.stop()
-	if RhythmClock.bar.is_connected(_on_bar):
-		RhythmClock.bar.disconnect(_on_bar)
 
 	var on_beat := RhythmClock.is_on_beat(0.12)
 	match _stage_index:
 		STAGE_WELL_DONE:
+			# Angkat di momen matang -> ronde selesai (baik).
+			_finish_round()
 			add_score(10.0 if on_beat else 4.0)
 			hud.show_bark("Angkat tepat waktu!" if on_beat else "Matang, tapi meleset dari beat.")
 		0:
-			add_score(-40.0)
-			hud.show_bark("Mentah! Terlalu cepat.")
+			# Mentah: penalti, tapi jangan langsung selesai—lanjutkan memasak.
+			add_score(-12.0)
+			hud.show_bark("Mentah! Sabar—tunggu sampai matang.")
 		1:
-			add_score(-35.0)
+			add_score(-12.0)
 			hud.show_bark("Setengah matang — kamu tidak sabar mengecek.")
 		_:
+			# Gosong: ronde berakhir buruk.
+			_finish_round()
 			add_score(-45.0)
 			hud.show_bark("Gosong! Telat mengangkat.")
+
+func _finish_round() -> void:
+	auto_fail_timer.stop()
+	if RhythmClock.bar.is_connected(_on_bar):
+		RhythmClock.bar.disconnect(_on_bar)
 	finish_minigame()
 
 func _on_auto_fail_timeout() -> void:

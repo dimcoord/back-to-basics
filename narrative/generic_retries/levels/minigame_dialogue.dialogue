@@ -20,15 +20,15 @@ Theo: Ayo kita lihat seberapa jauh kemampuannya sekarang.
 
 
 ~ chop_guide_board
-Ada talenan dan sebatang daun bawang di hadapanmu. Tugasmu memotong enam kali.
+Ada talenan dan beberapa batang daun bawang di hadapanmu. Habiskan semuanya.
 Setiap potongan hanya dinilai dari satu hal: ketepatan waktumu.
 => END
 
 
 ~ chop_guide_rhythm
-Perhatikan empat titik di bagian atas layar. Mereka menyala bergantian mengikuti irama.
-Saat sebuah titik menyala, itulah momen untuk memotong—tekan [SPASI].
-Semakin tepat dengan nyala titik, semakin bagus potonganmu.
+Perhatikan kotak-kotak di bagian atas layar. Mereka menyala mengikuti irama lagu.
+Saat sebuah kotak menyala, itulah momen untuk memotong—tekan [SPASI].
+Semakin tepat dengan nyala kotak, semakin bagus potonganmu.
 => END
 
 
