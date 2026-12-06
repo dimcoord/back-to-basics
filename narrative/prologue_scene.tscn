@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://vax3rombmt2s"]
+
+[ext_resource type="Texture2D" uid="uid://r67cn37ltx76" path="res://narrative/backgrounds/dining theo.png" id="1_m8efa"]
+
+[node name="PrologueScene" type="Node2D" unique_id=570745670]
+
+[node name="Background" type="Sprite2D" parent="." unique_id=475820067]
+texture_filter = 1
+position = Vector2(576.25, 322.5)
+scale = Vector2(4.0473685, 3.7732558)
+texture = ExtResource("1_m8efa")

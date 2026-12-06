@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://vjjwlantlvm7" path="res://assets/sprites/Button/Button.png" id="4_hm2qx"]
 [ext_resource type="Texture2D" uid="uid://d18l3bbtb0qma" path="res://assets/sprites/Button/Exit_Button.png" id="5_3uqbi"]
 [ext_resource type="Texture2D" uid="uid://c6swjc1w0xkqk" path="res://assets/sprites/Character.png" id="6_klpfm"]
+[ext_resource type="AudioStream" uid="uid://bmvrjncop8em6" path="res://assets/audio/bgm/Main.wav" id="6_og6xe"]
 [ext_resource type="Texture2D" uid="uid://bgfqipuon1mxn" path="res://assets/sprites/Back.png" id="7_lvww8"]
 [ext_resource type="Texture2D" uid="uid://4grgu0uwio7k" path="res://assets/sprites/To.png" id="8_24l0l"]
 [ext_resource type="Texture2D" uid="uid://c5pjhcy2f4m76" path="res://assets/sprites/Basic.png" id="9_ci3bv"]
@@ -40,16 +41,7 @@ modulate_color = Color(0.80049086, 0.80049074, 0.80049074, 1)
 
 [node name="MainMenu" type="CanvasLayer" unique_id=1162107157]
 script = ExtResource("1_usuts")
-start_scene_path = "uid://dey15mi0u12fo"
-
-[node name="DarkOverlay" type="CanvasLayer" parent="." unique_id=49248409]
-
-[node name="ColorRect" type="ColorRect" parent="DarkOverlay" unique_id=558038630]
-offset_left = -3.0
-offset_top = -9.0
-offset_right = 1166.0
-offset_bottom = 652.0
-color = Color(0, 0, 0, 0.58431375)
+start_scene_path = "uid://vax3rombmt2s"
 
 [node name="Background" type="TextureRect" parent="." unique_id=380183767]
 anchors_preset = 15
@@ -63,8 +55,6 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 texture = ExtResource("2_icle4")
 expand_mode = 1
-
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1337156359]
 
 [node name="Button" type="Control" parent="." unique_id=1486649792]
 layout_mode = 3
@@ -102,6 +92,7 @@ theme_override_styles/pressed = SubResource("StyleBoxTexture_dtkyu")
 theme_override_styles/hover = SubResource("StyleBoxTexture_ohgnh")
 
 [node name="BGM" type="AudioStreamPlayer" parent="." unique_id=1411902224]
+stream = ExtResource("6_og6xe")
 
 [node name="SFX_Click" type="AudioStreamPlayer" parent="." unique_id=155721996]
 
@@ -135,6 +126,15 @@ texture = ExtResource("8_24l0l")
 position = Vector2(583, 245)
 scale = Vector2(0.3797405, 0.338685)
 texture = ExtResource("9_ci3bv")
+
+[node name="DarkOverlay" type="CanvasLayer" parent="." unique_id=49248409]
+
+[node name="ColorRect" type="ColorRect" parent="DarkOverlay" unique_id=558038630]
+offset_left = -3.0
+offset_top = -9.0
+offset_right = 1166.0
+offset_bottom = 652.0
+color = Color(0, 0, 0, 0.58431375)
 
 [connection signal="pressed" from="Button/Start" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="Button/Exit" to="." method="_on_exit_pressed"]

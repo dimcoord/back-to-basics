@@ -1,30 +1,46 @@
 
 extends CanvasLayer
 
-const FADE_DURATION: float = 0.8
+const FADE_DURATION: float = 2.0
 
 @export_file("*.tscn") var start_scene_path: String = ""
 
-@onready var background: TextureRect = $Background
 @onready var dark_overlay: ColorRect = $DarkOverlay/ColorRect
-
 @onready var button_container: Control = $Button
 @onready var title_container: Control = $Title
 @onready var label: Control = get_node_or_null("Volume/Label") as Control
+@onready var bgm: AudioStreamPlayer = $BGM
+
+
+var is_transitioning: bool = false
 
 
 func _ready() -> void:
 	visible = true
 	get_tree().paused = false
 
+	# Pastikan overlay berada paling depan.
+	dark_overlay.color = Color(0, 0, 0, 0)
+	dark_overlay.visible = true
+	dark_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dark_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# Mulai musik Main Menu.
+	bgm.volume_db = 0.0
+	bgm.play()
+
 
 func _on_start_pressed() -> void:
-	print("START BUTTON PRESSED")
-	$SFX_Click.play()
+	if is_transitioning:
+		return
 
 	if start_scene_path.is_empty():
 		push_warning("MainMenu: start_scene_path belum diisi.")
 		return
+
+	is_transitioning = true
+
+	$SFX_Click.play()
 
 	# Mencegah tombol ditekan berulang kali.
 	button_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,52 +48,44 @@ func _on_start_pressed() -> void:
 	_play_start_animation()
 
 
-func _play_start_animation() -> void:
 
+func _play_start_animation() -> void:
 	var tween := create_tween()
 
-	# Tahap 1: Fade out UI secara bersamaan.
+	# Musik fade out dan layar gelap fade in secara bersamaan.
 	tween.set_parallel(true)
 
 	tween.tween_property(
-		button_container,
-		"modulate:a",
-		0.0,
+		bgm,
+		"volume_db",
+		-40.0,
 		FADE_DURATION
 	)
-
-	tween.tween_property(
-		title_container,
-		"modulate:a",
-		0.0,
-		FADE_DURATION
-	)
-
-	if is_instance_valid(label):
-		tween.tween_property(
-			label,
-			"modulate:a",
-			0.0,
-			FADE_DURATION
-		)
-
-	# Tahap 2: Fade out DarkOverlay.
-	tween.set_parallel(false)
 
 	tween.tween_property(
 		dark_overlay,
 		"color:a",
-		0.0,
+		1.0,
 		FADE_DURATION
 	)
 
-	# Tahap 3: Pindah scene setelah semua animasi selesai.
+	# Tunggu sampai transisi selesai.
+	tween.set_parallel(false)
+
+	tween.tween_callback(func():
+		bgm.stop()
+	)
+
 	tween.tween_callback(_change_to_start_scene)
+
 
 func _change_to_start_scene() -> void:
 	get_tree().change_scene_to_file(start_scene_path)
 
 
 func _on_exit_pressed() -> void:
+	if is_transitioning:
+		return
+
 	$SFX_Click.play()
 	get_tree().quit()
